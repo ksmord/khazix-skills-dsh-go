@@ -22,7 +22,7 @@ test('curated active set is 25 skills (6 Khazix + 5 Ponytail + 14 pstack), no ex
     assert.ok(!excludedAll.has(s.name), `${s.name} not in exclude list`)
     assert.ok(SKILL_CATALOG[s.name], `${s.name} has catalog entry for hub panel`)
   }
-  assert.equal(UPSTREAM.version, '1.5.0')
+  assert.equal(UPSTREAM.version, '1.5.1')
   assert.equal(ulock.skillNames.length, 7, 'full upstream mirror still tracked in lock')
   assert.ok(existsSync(join(skillsRoot, 'agent-cast', 'SKILL.md')), 'agent-cast kept in byte-exact upstream mirror dir, only unregistered')
 })
@@ -64,8 +64,8 @@ test('skill provider list/get contract, multi-root resourceBase and toggles work
     assert.equal(c.provider, PROVIDER_NAME)
     assert.equal(c.source, 'bundled')
     assert.equal(c.rank, SKILL_RANK)
-    assert.equal(c.invocation.modelInvocable, true)
     assert.equal(c.invocation.userInvocable, true)
+    assert.equal(typeof c.invocation.modelInvocable, 'boolean')
     assert.equal(c.resourceBase.kind, 'directory')
     assert.ok(existsSync(join(c.resourceBase.path, 'SKILL.md')))
     assert.doesNotMatch(c.description, /\n/)
@@ -75,9 +75,16 @@ test('skill provider list/get contract, multi-root resourceBase and toggles work
     assert.equal(def.path, join(c.resourceBase.path, 'SKILL.md'))
   }
 
-  // All 25 model-invocable in DSH (disable-model-invocation from poteto-mode intentionally lifted).
+  // 10 auto-trigger skills (short curated descriptions); 15 manual-only (0 model catalog tokens, /name only).
+  assert.equal(candidates.filter((c) => c.invocation.modelInvocable).length, 10)
+  assert.equal(candidates.filter((c) => !c.invocation.modelInvocable).length, 15)
+  const autoDescChars = SKILLS.filter((s) => s.modelInvocable).reduce((a, s) => a + s.description.length, 0)
+  assert.ok(autoDescChars < 1800, `auto catalog descriptions stay compact (got ${autoDescChars})`)
   const tdd = await provider.get({ name: 'tdd' })
   assert.ok(tdd.invocation.modelInvocable)
+  const pt = await provider.get({ name: 'ponytail' })
+  assert.equal(pt.invocation.modelInvocable, false, 'ponytail manual-only so it never hijacks every coding task')
+  assert.equal(pt.invocation.userInvocable, true, 'still invocable via /ponytail')
 
   // arena and how adapted to local DSH subagents with no external CLI runner slugs.
   const arena = await provider.get({ name: 'arena' })
@@ -126,7 +133,8 @@ test('real DSH SkillRegistry integration (local host with /opt/dsh installed)', 
     const snap = await ctx.skills.snapshot()
     assert.equal(snap.complete, true)
     const ours = snap.skills.filter((s) => s.provider === PROVIDER_NAME)
-    assert.equal(ours.length, 25, 'exactly 25 curated skills registered with real DSH registry')
+    assert.equal(ours.length, 25, 'all 25 curated skills registered with real DSH registry')
+    assert.equal(ours.filter((s) => s.invocation.modelInvocable).length, 10, 'only 10 exposed to model catalog; 15 manual-only')
     assert.ok(!ours.some((s) => s.name === 'agent-cast'))
     for (const s of SKILLS) {
       const def = await ctx.skills.get(s.name)

@@ -1,7 +1,7 @@
 {
   "name": "dsh-khazix-skills",
-  "version": "1.5.0",
-  "description": "精选 Khazix、Ponytail、pstack 三套技能库 25 个无重复无冲突技能的 dsh-go 原生插件：本机子代理协作、自动跟随上游技能与官方 plugin-kit SDK 更新。",
+  "version": "1.5.1",
+  "description": "精选 Khazix、Ponytail、pstack 三套技能库 25 个无重复无冲突技能的 dsh-go 原生插件：支持按需手动触发（0 目录 token）与本机子代理运行，自动跟随上游。",
   "license": "MIT",
   "author": "ksmord",
   "type": "module",

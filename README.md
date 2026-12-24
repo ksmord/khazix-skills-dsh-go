@@ -58,6 +58,10 @@
 | `maintain-verification-skill` | 功能变更后维护项目验收技能与功能地图 |
 | `show-me-your-work` | 长任务 TSV 决策轨迹日志（自带 `log.sh`）与本机子代理收尾复盘 |
 
+> **技能分两类（v1.5.1 起为省 Token 默认策略）**
+> - **自动触发（10 个）**：`aihot`、`leader`、`khazix-writer`、`storage-analyzer`、`ponytail-review`、`how`、`why`、`unslop`、`tdd`、`neat-freak`——只有这 10 个进入模型每轮看到的技能目录，描述全部精简到 100 字左右。
+> - **纯手动懒加载（15 个）**：其余 15 个设为 `modelInvocable: false`，**完全不进入模型目录（常驻 Token 为 0）**，也不会自动触发；只有你用 `/技能名` 手动发送、或在 Hub 面板点它插入 `/技能名` 后再发送时才加载正文。需要调整名单时改 `curated.json` 的 `invocationOverrides` 即可。
+
 > **为什么只跑本机子代理？** 你本机已有的 DSH 子代理配置原样生效。本插件把 `arena`、`how` 等技能里的 Cursor `Task`/`subagent_type`/`run_in_background` 参数改成了 DSH 原生 `subagent` 工具的用法，不依赖 Claude/Codex/Gemini 外部命令行，也不用重新设置模型。
 
 ---

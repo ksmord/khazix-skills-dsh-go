@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 (lazy manual-only skill catalog mode)
+
+- Expose only 10 high-signal skills in the model's `<available_skills>` catalog (`aihot`, `leader`, `khazix-writer`, `storage-analyzer`, `ponytail-review`, `how`, `why`, `unslop`, `tdd`, `neat-freak`) with short trigger-first descriptions.
+- Keep the other 15 skills as manual-only (`modelInvocable: false`, `userInvocable: true`) via `curated.json` `invocationOverrides`: zero tokens in the model catalog and never auto-triggered, invocable any time by sending `/skill-name` or tapping the skill row in the Hub panel (which inserts the slash command). `ponytail` itself is manual-only so it never hijacks ordinary coding tasks.
+
 ## 1.5.0 (curated multi-source release)
 
 - Audit Khazix Skills (7), Ponytail (7) and pstack (60 + 3 Slack bot skills): curate to 25 non-overlapping skills (6 Khazix + 5 Ponytail + 14 pstack) with full rationale in `docs/SKILL-AUDIT.md` and `curated.json`.

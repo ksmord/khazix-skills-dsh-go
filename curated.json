@@ -78,12 +78,120 @@
     }
   },
   "descriptionOverrides": {
-    "khazix-writer": "数字生命卡兹克的公众号长文创作与卡兹克文风改写（点名卡兹克文风、写或改公众号长文时使用；通用去 AI 套话用 unslop，代码技术文档用 technical-writing）。",
-    "unslop": "去除文本里的 AI 套话、填充词与模板腔（通用或英文润色、配合 technical-writing 使用；模仿卡兹克公众号文风请用 khazix-writer）。",
+    "khazix-writer": "卡兹克文风公众号长文写作与改写。点名“卡兹克文风/公众号文章/按我的风格写长文”时使用；通用去 AI 套话用 unslop。",
+    "unslop": "去除文字里的 AI 套话、空话和模板腔。用户说“去 AI 味/别像 AI 写的/精简套话润色”时使用；公众号卡兹克文风用 khazix-writer。",
     "technical-writing": "软件技术说明文档写作与规范（README、API/开发者文档、教程等，参考 Diátaxis 结构并去除 AI 套话；不写公众号文章）。",
-    "how": "本机代码导读：派 1 个本机只读子代理通读代码，用架构心智模型解释某个模块或功能怎么工作（只看代码结构，不查 git 历史原因）。",
-    "why": "溯源代码“为什么这样写”：查 git 提交历史、PR 讨论与作者原话解释设计成因，并区分原文证据与推断（不查代码结构）。",
+    "how": "本机代码架构导读。用户问“这段代码/模块怎么运作”“给我讲讲这块架构”时，派 1 个本机只读子代理通读并讲解。",
+    "why": "代码设计原因考据。用户问“为什么这样设计/当年为什么这么写”时，查 git 提交与 PR 讨论找作者原话证据。",
     "blast-radius": "改动波及面分析：改代码前梳理连锁影响、隐藏调用方与破坏路径，并派 1 个本机独立子代理交叉检查遗漏。",
-    "arena": "本机子代理多方案竞标：派本机 DSH 子代理从不同设计取向产出多个候选、交叉盲评择优、嫁接并实测验证（不调外部 CLI）。"
+    "arena": "本机子代理多方案竞标：派本机 DSH 子代理从不同设计取向产出多个候选、交叉盲评择优、嫁接并实测验证（不调外部 CLI）。",
+    "aihot": "查询中文 AI 新闻与日报。用户问“今天 AI 圈有什么”“AI 热点”“AI 日报”“某 AI 公司最新发布”时使用；实时查 AIHOT，免 API Key，不凭记忆答新闻。",
+    "leader": "把模糊想法拆成 /goal 可执行的目标任务书。用户说“帮我写个目标/任务书/brief”“让 agent 自己跑完这个项目”时使用。",
+    "storage-analyzer": "只读磁盘存储分析与清理建议。用户说“磁盘满了/空间不够/清理磁盘/看看什么占空间”时使用（全程先只读）。",
+    "ponytail-review": "代码改动质量评审（只出报告不改码）。用户说“review this”“code review”“审一下改动/PR/最近提交”时使用。",
+    "tdd": "红-绿-重构 TDD 开发。仅在用户明确要求 TDD、先写失败测试或补回归测试时使用。",
+    "neat-freak": "项目知识收尾对齐文档与规则。仅在用户说 neat-freak、洁癖、/neat 或明确要求同步文档/AGENTS.md/记忆与代码现状时使用。"
+  },
+  "invocationOverrides": {
+    "hv-analysis": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "ponytail": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "ponytail-audit": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "ponytail-debt": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "ponytail-task-to-pr": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "typescript-best-practices": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "blast-radius": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "arena": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "reframe": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "correct": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "technical-writing": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "benchmark-checklist": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "create-verification-skill": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "maintain-verification-skill": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "show-me-your-work": {
+      "modelInvocable": false,
+      "userInvocable": true
+    },
+    "aihot": {
+      "modelInvocable": true,
+      "userInvocable": true
+    },
+    "leader": {
+      "modelInvocable": true,
+      "userInvocable": true
+    },
+    "khazix-writer": {
+      "modelInvocable": true,
+      "userInvocable": true
+    },
+    "storage-analyzer": {
+      "modelInvocable": true,
+      "userInvocable": true
+    },
+    "ponytail-review": {
+      "modelInvocable": true,
+      "userInvocable": true
+    },
+    "how": {
+      "modelInvocable": true,
+      "userInvocable": true
+    },
+    "why": {
+      "modelInvocable": true,
+      "userInvocable": true
+    },
+    "unslop": {
+      "modelInvocable": true,
+      "userInvocable": true
+    },
+    "tdd": {
+      "modelInvocable": true,
+      "userInvocable": true
+    },
+    "neat-freak": {
+      "modelInvocable": true,
+      "userInvocable": true
+    }
   }
 }

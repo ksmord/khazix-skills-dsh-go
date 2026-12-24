@@ -77,6 +77,9 @@ test('all 4 panels render in zh/en and hub has 25 curated rows without cast', as
   // Hub row insert works for newly added skills.
   const tddRes = await host.invoke('hub', { action: 'useSkill', value: { name: 'tdd' } })
   assert.ok(tddRes.effects.some((e) => e.type === 'insert' && e.text.includes('tdd 技能')))
+  // manual-only skill row inserts its /slash command instead of model tool prompt
+  const ptRes = await host.invoke('hub', { action: 'useSkill', value: { name: 'ponytail' } })
+  assert.ok(ptRes.effects.some((e) => e.type === 'insert' && e.text.trim().startsWith('/ponytail')))
 
   // Toggle skill off -> provider immediately reflects.
   await host.invoke('hub', { action: 'toggleSkill', value: { name: 'ponytail' } })

@@ -65,7 +65,7 @@ test('cordis.patch.yml matches package name and curated files included', () => {
 
 test('release tarball contains all 25 active skills plus unregistered mirror, no cast runner in lib', () => {
   const r = packRelease()
-  assert.equal(r.version, '1.5.0')
+  assert.equal(r.version, '1.5.1')
   const entries = execFileSync('tar', ['-tzf', r.versioned], { encoding: 'utf8' }).trim().split('\n')
   assert.ok(entries.includes('package/skills/aihot/SKILL.md'))
   assert.ok(entries.includes('package/skills/storage-analyzer/scripts/scan.py'))
