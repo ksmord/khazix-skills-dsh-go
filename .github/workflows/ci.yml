@@ -46,6 +46,7 @@ jobs:
         run: |
           node scripts/verify-sync.mjs
           node scripts/sync-skills.mjs --offline
+          node scripts/sync-extra.mjs --offline
           node scripts/sync-sdk.mjs --offline
 
       - name: Run unmodified upstream validate-package.py

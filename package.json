@@ -1,7 +1,7 @@
 {
   "name": "dsh-khazix-skills",
-  "version": "1.4.3",
-  "description": "Khazix Skills 的 dsh-go 原生插件：内置 7 个 Agent Skills、技能箱面板、AIHOT 日报、只读空间扫描和多模型协作入口，自动跟随上游技能与官方 plugin-kit 更新。",
+  "version": "1.5.0",
+  "description": "精选 Khazix、Ponytail、pstack 三套技能库 25 个无重复无冲突技能的 dsh-go 原生插件：本机子代理协作、自动跟随上游技能与官方 plugin-kit SDK 更新。",
   "license": "MIT",
   "author": "ksmord",
   "type": "module",
@@ -14,6 +14,11 @@
   "files": [
     "lib",
     "skills",
+    "docs/SKILL-AUDIT.md",
+    "upstream/extra-sources.lock.json",
+    "curated.json",
+    "licenses",
+    "extra-skills",
     "vendor/plugin-kit/lib",
     "vendor/plugin-kit/LICENSE",
     "upstream/upstream.lock.json",
@@ -53,7 +58,9 @@
     "pack:release": "node scripts/pack-release.mjs",
     "validate:upstream": "node scripts/validate-upstream.mjs",
     "verify:patch": "node scripts/verify-patch.mjs",
-    "publish:release": "node scripts/publish-release.mjs"
+    "publish:release": "node scripts/publish-release.mjs",
+    "sync:extra": "node scripts/sync-extra.mjs",
+    "auto:version": "node scripts/auto-version.mjs"
   },
   "dsh": {
     "bundle": {
@@ -104,10 +111,10 @@
           "icon": "document"
         },
         {
-          "id": "cast-review",
+          "id": "subagent-review",
           "label": {
-            "zh": "多模型审稿",
-            "en": "Cast Review"
+            "zh": "子代理审稿",
+            "en": "Review"
           },
           "icon": "summary"
         }
@@ -202,10 +209,10 @@
           ]
         },
         {
-          "id": "cast",
+          "id": "subagents",
           "title": {
-            "zh": "多模型协作",
-            "en": "Agent Cast"
+            "zh": "本机子代理",
+            "en": "Subagents"
           },
           "icon": "summary",
           "placement": [

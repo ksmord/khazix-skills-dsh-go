@@ -1,41 +1,52 @@
-# dsh-khazix-skills — Khazix Skills for dsh-go
+# dsh-khazix-skills — Curated Skill Pack for dsh-go
 
 [中文](./README.md) · English
 
-A native [dsh-go](https://github.com/ccch1mneyyy/dsh-Go) plugin packaging all 7 Agent Skills from [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills), with automatic tracking of both upstream sources.
+A native [dsh-go](https://github.com/ccch1mneyyy/dsh-Go) plugin combining three MIT-licensed skill libraries, carefully deduplicated into **25 non-overlapping skills** that run exclusively with **local DSH subagents and local tools** — plus native phone panels and automated upstream & SDK syncing.
 
-## Highlights
+## Sources & curation
 
-- **All 7 skills registered with DSH**: `agent-cast`, `leader`, `storage-analyzer`, `aihot`, `neat-freak`, `hv-analysis`, `khazix-writer` via `ctx.skills.registerProvider` and `resourceBase` directory resolution. Upstream files are synced byte-for-byte (Git tree SHA verified); `aihot` stays an untouched official mirror.
-- **Native phone UI (`dshGo` v1)**: 2 composer capsules, 2 message menu actions, 1 status strip, 2 plus-panel tools, 2 session info actions and 4 native panels:
-  - **Skill Hub** (`hub`): version badge, per-skill starter prompts, persistent enable/disable toggles backed by `ctx.dshGo.storage` + provider `invalidate()`.
-  - **AI HOT** (`aihot`): live `aihot.news` fetch (24h, daily, hot, 7d) via deferred `pending` effects, preview + copy + insert into composer.
-  - **Storage** (`storage`): read-only `scan.py` execution with live summary patch and one-tap AI grading prompt. Never deletes files.
-  - **Agent Cast** (`cast`): inspect/detect local AI CLIs (`cast.py show`/`setup`) and 5 scene launchers.
-- **Zero npm runtime dependencies**: imports builders from the bundled `vendor/plugin-kit/lib`. Works on pure DSH Web/desktop hosts too (skills load; native phone UI attaches only when `ctx.dshGo` exists).
+| Source | Version | Candidates | Bundled | Excluded |
+|---|---|---:|---:|---:|
+| [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | `v1.4.3` | 7 | 6 | 1 (`agent-cast` removed: external CLI multi-agent conflicts with local-only subagent use) |
+| [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | `5.3.3` (skills tree) | 7 | 5 | 2 |
+| [cursor/plugins · pstack](https://github.com/cursor/plugins/tree/main/pstack) | `0.15.51` | 60 skills + 3 Slack bot skills | 14 | 49 |
 
-## Install
+Full comparison matrix, every excluded skill name and conflict rationale: [docs/SKILL-AUDIT.md](./docs/SKILL-AUDIT.md) (Chinese).
+
+### Key choices
+
+- **Local subagents only**: `agent-cast` is not registered. `arena`, `how` and `show-me-your-work` are adapted from Cursor `Task`/`run_in_background` and external `claude`/`gemini` CLI runners to DSH's built-in `subagent` tool with the user's configured model routes. No external AI CLIs or model reconfiguration are required.
+- **Broken cross-references closed locally**: 24 `principle-*` micro-skills are not registered (context pollution). The two principles referenced by `typescript-best-practices` are bundled as local files under `references/principles/`. `create-verification-skill` and `maintain-verification-skill` write project skills into DSH-native `.dsh/skills/` instead of `.cursor/skills/`.
+- **Noisy Cursor skills filtered out**: `poteto-mode` umbrella mode, `pstack-models.mdc` model slug rules, Slack bot `automations/` workflows, heavy TLA+/Lean `statechart` toolchain (~500 script files + external JDK/Lean), micro-restatement prompts and overlapping diff-review skills are all excluded.
+
+## Install / Upgrade
 
 ```sh
-# Latest GitHub Release tarball
+# Install latest release tarball
 dsh plugin --profile web add https://github.com/ksmord/khazix-skills-dsh-go/releases/latest/download/dsh-khazix-skills.tgz
 
-# Or straight from this repository
-dsh plugin --profile web add github:ksmord/khazix-skills-dsh-go
+# Or from git
+dsh plugin --profile web add git+https://github.com/ksmord/khazix-skills-dsh-go.git
 
-# Or local checkout
-dsh plugin --profile web add /path/to/khazix-skills-dsh-go
+# Remove
+dsh plugin --profile web remove dsh-khazix-skills
 ```
 
-Remove with `dsh plugin --profile web remove dsh-khazix-skills`.
+## Native dsh-go UI
 
-## Upstream & SDK auto-upgrade
+- **Capsules (2)**: Open Skill Hub, turn draft idea into a `leader` goal brief.
+- **Message actions (2)**: Khazix-style polish (`khazix-writer`), local subagent code review (`subagent` + `ponytail-review`).
+- **4 native panels**: `hub` (all 25 skills, per-skill enable/disable persisted via bridge KV storage), `aihot` (live AIHOT feeds), `storage` (read-only disk scan + AI grading prompt), `subagents` (local subagent workflows only).
 
-GitHub Actions (`sync.yml`) runs daily and on demand:
-1. Resolves `KKKKhazix/khazix-skills` commits and downloads skill directories with Git blob SHA-1 verification, keeping `skills/` byte-identical to upstream git trees.
-2. Checks `ccch1mneyyy/dsh-Go` commits touching `sdk/plugin-kit` (the official `@dsh-go/plugin-kit` is not on npm), verifies the staged directory's exact Git tree SHA-1, and refuses automatic merges if the bridge protocol major changes.
-3. Runs tests, upstream structural checks and the official `check.mjs --load` in a **read-only token** job. A separate **`contents: write`** job applies only allowlisted diffs (`skills/`, `vendor/plugin-kit/`, `upstream/`, `lib/generated/`, `package.json`) and never executes scripts from the patch, then packs `.tgz` and publishes the GitHub Release with `SHA256SUMS`.
+## Automatic upgrades
 
-## License
+GitHub Actions (`sync.yml`, daily cron + manual) syncs all three skill repositories and the vendored `@dsh-go/plugin-kit` SDK:
+- Only non-excluded skills are fetched (blob SHA-1 verified, upstream git tree SHA verified before patching).
+- Deterministic local adaptation patches assert exact context strings; if upstream rewrites a target sentence, the patch throws and CI opens an issue instead of shipping a half-patched skill.
+- `curated.json`, workflows, scripts and runtime code are outside the auto-patch allowlist.
+- Version is bumped at most once per sync run when packaged skills or SDK files actually changed.
 
-MIT — see `LICENSE` and `NOTICE`. Upstream copyrights remain with Khazix Skills contributors, AIHOT, and DSH-TUI / ccch1mneyyy.
+## Licenses
+
+MIT — see `LICENSE` and `NOTICE`. Upstream licenses mirrored in `upstream/LICENSE`, `licenses/ponytail-LICENSE.txt`, `licenses/pstack-LICENSE.txt`, `skills/aihot/LICENSE` and `vendor/plugin-kit/LICENSE`.

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "invocationDefault": {
+    "modelInvocable": true,
+    "userInvocable": true
+  },
+  "exclude": {
+    "khazix-skills": [
+      "agent-cast"
+    ],
+    "ponytail": [
+      "ponytail-help",
+      "ponytail-gain"
+    ],
+    "pstack": [
+      "architect",
+      "automate-me",
+      "bro",
+      "create-formal-verification-skill",
+      "figure-it-out",
+      "in-your-own-words",
+      "interrogate",
+      "ketchup",
+      "ketchup-video",
+      "maintain-formal-verification-skill",
+      "make-bot-ui",
+      "no-comments",
+      "no-prose",
+      "poteto-help",
+      "poteto-mode",
+      "principle-attack-the-premise",
+      "principle-boundary-discipline",
+      "principle-build-the-lever",
+      "principle-encode-lessons-in-structure",
+      "principle-exhaust-the-design-space",
+      "principle-experience-first",
+      "principle-explain-the-number",
+      "principle-fix-root-causes",
+      "principle-foundational-thinking",
+      "principle-guard-the-context-window",
+      "principle-laziness-protocol",
+      "principle-make-operations-idempotent",
+      "principle-migrate-callers-then-delete-legacy-apis",
+      "principle-minimize-reader-load",
+      "principle-model-the-domain",
+      "principle-never-block-on-the-human",
+      "principle-outcome-oriented-execution",
+      "principle-prove-it-works",
+      "principle-redesign-from-first-principles",
+      "principle-separate-before-serializing-shared-state",
+      "principle-sequence-verifiable-units",
+      "principle-subtract-before-you-add",
+      "principle-test-behavior-not-implementation",
+      "principle-type-system-discipline",
+      "recall",
+      "reflect",
+      "setup-pstack",
+      "sharpen",
+      "statechart",
+      "swarm",
+      "teach"
+    ]
+  },
+  "sources": {
+    "ponytail": {
+      "repo": "DietrichGebert/ponytail",
+      "ref": "main",
+      "subpath": "skills",
+      "versionFile": ".claude-plugin/plugin.json",
+      "licensePath": "LICENSE"
+    },
+    "pstack": {
+      "repo": "cursor/plugins",
+      "ref": "main",
+      "subpath": "pstack/skills",
+      "versionFile": "pstack/plugin.json",
+      "licensePath": "pstack/LICENSE"
+    }
+  },
+  "descriptionOverrides": {
+    "khazix-writer": "数字生命卡兹克的公众号长文创作与卡兹克文风改写（点名卡兹克文风、写或改公众号长文时使用；通用去 AI 套话用 unslop，代码技术文档用 technical-writing）。",
+    "unslop": "去除文本里的 AI 套话、填充词与模板腔（通用或英文润色、配合 technical-writing 使用；模仿卡兹克公众号文风请用 khazix-writer）。",
+    "technical-writing": "软件技术说明文档写作与规范（README、API/开发者文档、教程等，参考 Diátaxis 结构并去除 AI 套话；不写公众号文章）。",
+    "how": "本机代码导读：派 1 个本机只读子代理通读代码，用架构心智模型解释某个模块或功能怎么工作（只看代码结构，不查 git 历史原因）。",
+    "why": "溯源代码“为什么这样写”：查 git 提交历史、PR 讨论与作者原话解释设计成因，并区分原文证据与推断（不查代码结构）。",
+    "blast-radius": "改动波及面分析：改代码前梳理连锁影响、隐藏调用方与破坏路径，并派 1 个本机独立子代理交叉检查遗漏。",
+    "arena": "本机子代理多方案竞标：派本机 DSH 子代理从不同设计取向产出多个候选、交叉盲评择优、嫁接并实测验证（不调外部 CLI）。"
+  }
+}

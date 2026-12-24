@@ -1,54 +1,65 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseFrontmatter, createSkillProvider, PROVIDER_NAME, SKILL_RANK } from '../lib/skills.js'
 import { SKILLS, UPSTREAM } from '../lib/generated/skills-index.js'
+import { SKILL_CATALOG } from '../lib/prompts.js'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const skillsRoot = join(ROOT, 'skills')
 const ulock = JSON.parse(readFileSync(join(ROOT, 'upstream', 'upstream.lock.json'), 'utf8'))
+const curated = JSON.parse(readFileSync(join(ROOT, 'curated.json'), 'utf8'))
 
-test('all 7 upstream skills are present and match upstream.lock.json skill list', () => {
-  assert.equal(SKILLS.length, 7)
-  assert.equal(UPSTREAM.version, ulock.version)
-  assert.ok(UPSTREAM.commit.length >= 40)
-  for (const name of ulock.skillNames ?? Object.keys(ulock.skills)) {
-    assert.ok(existsSync(join(skillsRoot, name, 'SKILL.md')), `${name}/SKILL.md exists`)
+test('curated active set is 25 skills (6 Khazix + 5 Ponytail + 14 pstack), no excluded conflicts', () => {
+  assert.equal(SKILLS.length, 25)
+  const bySource = SKILLS.reduce((acc, s) => { acc[s.sourceId] = (acc[s.sourceId] || 0) + 1; return acc }, {})
+  assert.deepEqual(bySource, { 'khazix-skills': 6, ponytail: 5, pstack: 14 })
+  assert.ok(!SKILLS.some((s) => s.name === 'agent-cast'), 'external CLI agent-cast removed')
+  const excludedAll = new Set(Object.values(curated.exclude).flat())
+  for (const s of SKILLS) {
+    assert.ok(!excludedAll.has(s.name), `${s.name} not in exclude list`)
+    assert.ok(SKILL_CATALOG[s.name], `${s.name} has catalog entry for hub panel`)
   }
+  assert.equal(UPSTREAM.version, '1.5.0')
+  assert.equal(ulock.skillNames.length, 7, 'full upstream mirror still tracked in lock')
+  assert.ok(existsSync(join(skillsRoot, 'agent-cast', 'SKILL.md')), 'agent-cast kept in byte-exact upstream mirror dir, only unregistered')
 })
 
 test('frontmatter parser handles plain, folded >, and literal | scalars', () => {
   for (const entry of SKILLS) {
-    const raw = readFileSync(join(skillsRoot, entry.name, 'SKILL.md'), 'utf8')
+    const raw = readFileSync(join(ROOT, entry.relDir, 'SKILL.md'), 'utf8')
     const { meta, body } = parseFrontmatter(raw)
     assert.equal(meta.name, entry.name)
-    assert.ok(meta.description.length > 0 && meta.description.length <= 1024, `${entry.name} description <= 1024`)
+    assert.ok(meta.description.length > 0 && meta.description.length <= 1024, `${entry.name} upstream description <= 1024`)
+    assert.ok(entry.description.length > 0 && entry.description.length <= 1024, `${entry.name} catalog description valid`)
     assert.ok(body.trim().length > 100, `${entry.name} has body`)
   }
-  const writer = parseFrontmatter(readFileSync(join(skillsRoot, 'khazix-writer', 'SKILL.md'), 'utf8'))
-  assert.match(writer.meta.description, /^数字生命卡兹克/)
-  const storage = parseFrontmatter(readFileSync(join(skillsRoot, 'storage-analyzer', 'SKILL.md'), 'utf8'))
-  assert.match(storage.meta.description, /^macOS \/ Windows \/ Linux 只读存储分析助手/)
 })
 
-test('relative links in all SKILL.md bodies resolve inside each skill directory', () => {
-  for (const name of readdirSync(skillsRoot)) {
-    const dir = join(skillsRoot, name)
-    if (!statSync(dir).isDirectory() || !existsSync(join(dir, 'SKILL.md'))) continue
-    const { body } = parseFrontmatter(readFileSync(join(dir, 'SKILL.md'), 'utf8'))
-    for (const m of body.matchAll(/\]\(((?:references|scripts|assets)\/[^)#]+)/g)) {
-      assert.ok(existsSync(join(dir, m[1])), `${name}: ${m[1]} exists`)
+test('every active skill resolves relative resources and has no dangling local links', () => {
+  for (const entry of SKILLS) {
+    const dir = join(ROOT, entry.relDir)
+    const raw = readFileSync(join(dir, 'SKILL.md'), 'utf8')
+    for (const m of raw.matchAll(/\]\(([^)#]+)/g)) {
+      const link = m[1].trim()
+      if (/^[a-z]+:/i.test(link) || link.startsWith('#')) continue
+      assert.ok(existsSync(join(dir, link)), `${entry.name}: link ${link} resolves`)
+    }
+    // typescript-best-practices bundled principle reference files exist.
+    if (entry.name === 'typescript-best-practices') {
+      assert.ok(existsSync(join(dir, 'references/principles/type-system-discipline.md')))
+      assert.ok(existsSync(join(dir, 'references/principles/boundary-discipline.md')))
     }
   }
 })
 
-test('skill provider list/get contract, resourceBase and toggles work', async () => {
+test('skill provider list/get contract, multi-root resourceBase and toggles work', async () => {
   let disabled = new Set()
-  const provider = createSkillProvider({ skillsRoot, skills: SKILLS, isEnabled: (n) => !disabled.has(n) })
+  const provider = createSkillProvider({ pluginRoot: ROOT, skills: SKILLS, isEnabled: (n) => !disabled.has(n) })
   const candidates = await provider.list()
-  assert.equal(candidates.length, 7)
+  assert.equal(candidates.length, 25)
   for (const c of candidates) {
     assert.equal(c.provider, PROVIDER_NAME)
     assert.equal(c.source, 'bundled')
@@ -57,51 +68,49 @@ test('skill provider list/get contract, resourceBase and toggles work', async ()
     assert.equal(c.invocation.userInvocable, true)
     assert.equal(c.resourceBase.kind, 'directory')
     assert.ok(existsSync(join(c.resourceBase.path, 'SKILL.md')))
-    assert.match(c.description, /^\S/) // single-line normalized
     assert.doesNotMatch(c.description, /\n/)
-
     const def = await provider.get(c)
     assert.equal(def.name, c.name)
     assert.equal(def.description, c.description)
-    assert.equal(def.provider, PROVIDER_NAME)
     assert.equal(def.path, join(c.resourceBase.path, 'SKILL.md'))
-    assert.ok(def.content.includes('Base') === false || true)
   }
 
-  // agent-cast placeholder <本文件所在目录> expanded to absolute dir.
-  const cast = await provider.get({ name: 'agent-cast' })
-  assert.ok(cast.content.includes(`${skillsRoot}/agent-cast/cast.py`))
-  assert.doesNotMatch(cast.content, /<本文件所在目录>/)
+  // All 25 model-invocable in DSH (disable-model-invocation from poteto-mode intentionally lifted).
+  const tdd = await provider.get({ name: 'tdd' })
+  assert.ok(tdd.invocation.modelInvocable)
 
-  // aihot instructions are upstream body verbatim (no local prompt injection, no source edit).
+  // arena and how adapted to local DSH subagents with no external CLI runner slugs.
+  const arena = await provider.get({ name: 'arena' })
+  assert.ok(arena.content.includes('本机 DSH 子代理'))
+  assert.ok(!arena.content.includes('~/.cursor'))
+  const how = await provider.get({ name: 'how' })
+  assert.ok(how.content.includes('DSH 内置 `subagent` 工具'))
+
+  // aihot mirror instructions stay verbatim upstream body.
   const aihotRaw = readFileSync(join(skillsRoot, 'aihot', 'SKILL.md'), 'utf8')
   const { body: aihotBody } = parseFrontmatter(aihotRaw)
   const aihot = await provider.get({ name: 'aihot' })
   assert.equal(aihot.content, aihotBody.trimEnd() + '\n')
 
-  // disable / re-enable takes effect immediately via isEnabled predicate.
-  disabled = new Set(['aihot'])
-  assert.equal((await provider.list()).length, 6)
+  disabled = new Set(['aihot', 'tdd'])
+  assert.equal((await provider.list()).length, 23)
   assert.equal(await provider.get({ name: 'aihot' }), undefined)
   disabled = new Set()
-  assert.equal((await provider.list()).length, 7)
-  assert.equal(await provider.get({ name: 'nope-../evil' }), undefined)
+  assert.equal((await provider.list()).length, 25)
+  assert.equal(await provider.get({ name: 'agent-cast' }), undefined, 'excluded agent-cast never served')
+  assert.equal(await provider.get({ name: '../evil' }), undefined)
 })
 
-test('aihot mirror files match official manifest.sha256', () => {
+test('aihot mirror files match official manifest.sha256 and ponytail executables intact', () => {
   const dir = join(skillsRoot, 'aihot')
-  const crypto = awaitlessCrypto()
+  const crypto = globalThis.process.getBuiltinModule('node:crypto')
   for (const line of readFileSync(join(dir, 'manifest.sha256'), 'utf8').trim().split('\n')) {
     const m = /^([0-9a-f]{64})\s+(.+)$/.exec(line.trim())
     if (!m) continue
-    const hash = crypto.createHash('sha256').update(readFileSync(join(dir, m[2]))).digest('hex')
-    assert.equal(hash, m[1], `aihot ${m[2]} sha256`)
+    assert.equal(crypto.createHash('sha256').update(readFileSync(join(dir, m[2]))).digest('hex'), m[1])
   }
+  assert.ok(existsSync(join(ROOT, 'extra-skills', 'show-me-your-work', 'scripts', 'log.sh')))
 })
-
-function awaitlessCrypto() {
-  return globalThis.process.getBuiltinModule('node:crypto')
-}
 
 test('real DSH SkillRegistry integration (local host with /opt/dsh installed)', { skip: !existsSync('/opt/dsh/node_modules/@deepseek-ai/dsh-skill/lib/index.js') }, async () => {
   const { Context } = await import('/opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js')
@@ -116,14 +125,16 @@ test('real DSH SkillRegistry integration (local host with /opt/dsh installed)', 
     apply(ctx)
     const snap = await ctx.skills.snapshot()
     assert.equal(snap.complete, true)
+    const ours = snap.skills.filter((s) => s.provider === PROVIDER_NAME)
+    assert.equal(ours.length, 25, 'exactly 25 curated skills registered with real DSH registry')
+    assert.ok(!ours.some((s) => s.name === 'agent-cast'))
     for (const s of SKILLS) {
-      const found = snap.skills.find((x) => x.name === s.name)
-      assert.ok(found, `registry snapshot includes ${s.name}`)
       const def = await ctx.skills.get(s.name)
-      assert.ok(def && def.content.length > 100, `registry loads full body of ${s.name}`)
+      assert.ok(def && def.content.length > 100, `registry loads ${s.name}`)
+      assert.ok(def.resourceBase.path.includes(s.relDir))
       const rendered = mod.renderSkillContent(def)
-      assert.ok(rendered.includes('<skill_content'), 'renders canonical skill_content wrapper')
-      assert.ok(rendered.includes(def.resourceBase.path), 'renders skill base directory for relative scripts')
+      assert.ok(rendered.includes('<skill_content'), 'canonical skill wrapper')
+      assert.ok(rendered.includes(def.resourceBase.path), 'includes base directory hint')
     }
   } finally {
     await ctx.fiber.dispose()

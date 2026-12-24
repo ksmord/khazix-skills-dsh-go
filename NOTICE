@@ -1,20 +1,41 @@
 Third-Party Notices for dsh-khazix-skills
 ========================================
 
-1. Khazix Skills (skills/* except aihot, upstream/*)
+This plugin packages a curated, deduplicated selection of skills from three MIT-licensed
+upstream repositories, plus the official dsh-go plugin authoring kit.
+
+1. Khazix Skills (skills/* mirror; 6 of 7 registered)
    Source: https://github.com/KKKKhazix/khazix-skills
-   License: MIT (full license text mirrored at upstream/LICENSE)
-   Upstream copyright holder(s): Khazix (数字生命卡兹克) and contributors.
-   The skill directories in skills/ are unmodified mirrors of upstream git trees
-   (verified via Git tree SHA-1 in upstream/upstream.lock.json).
+   License: MIT (full text mirrored at upstream/LICENSE)
+   Copyright: Khazix (数字生命卡兹克) and contributors.
+   Status: skills/ directories are unmodified upstream git trees (tree SHA-1 locked).
+           aihot/ is a byte-for-byte official AIHOT mirror (skills/aihot/LICENSE,
+           manifest.sha256 verified). agent-cast is mirrored for provenance only
+           and is intentionally NOT registered (curated.json exclude list).
 
-2. AIHOT Skill (skills/aihot)
-   Source: https://aihot.news/aihot-skill/ mirrored by KKKKhazix/khazix-skills
-   License: MIT (full license text in skills/aihot/LICENSE)
-   Mirror status: byte-for-byte official mirror; manifest.sha256 verified in CI.
+2. Ponytail (5 skills under extra-skills/ponytail*)
+   Source: https://github.com/DietrichGebert/ponytail
+   License: MIT, Copyright (c) 2026 DietrichGebert
+   Full license text: licenses/ponytail-LICENSE.txt
+   Status: verbatim copies of the 5 selected skill directories (upstream git tree
+           SHA-1 verified before copying); adaptations are documented in
+           upstream/extra-sources.lock.json and docs/SKILL-AUDIT.md.
 
-3. @dsh-go/plugin-kit (vendor/plugin-kit)
+3. pstack (14 skills under extra-skills/, plus 2 principle reference docs)
+   Source: https://github.com/cursor/plugins/tree/main/pstack
+   License: MIT, Copyright (c) 2026 Lauren Tan (and pstack contributors)
+   Full license text: licenses/pstack-LICENSE.txt
+   Local adaptations made under MIT in our distributed copies (upstream repos unchanged):
+   - how, arena, show-me-your-work: subagent instructions adapted to DSH native local
+     `subagent` tool; external claude/gemini model slugs and Cursor model config files removed.
+   - typescript-best-practices: two referenced principle texts (type-system-discipline,
+     boundary-discipline) bundled as local reference markdown under references/principles/.
+   - create-verification-skill, maintain-verification-skill: project skill output path
+     changed from .cursor/skills/ to DSH-native .dsh/skills/.
+   - Invocation policy: skills are exposed as modelInvocable/userInvocable in our DSH
+     provider so DSH's skill tool can load them (see docs/SKILL-AUDIT.md).
+
+4. @dsh-go/plugin-kit (vendor/plugin-kit)
    Source: https://github.com/ccch1mneyyy/dsh-Go (sdk/plugin-kit)
    License: MIT, Copyright (c) 2026 DSH-TUI (ccch1mneyyy)
    Full license text: vendor/plugin-kit/LICENSE
-   Used for view builders, effect constructors and authoring checks.

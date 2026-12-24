@@ -1,5 +1,4 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 import { ROOT } from './lib/util.mjs'
 
 const ALLOWED_EXACT = new Set([
@@ -7,17 +6,19 @@ const ALLOWED_EXACT = new Set([
   'vendor/plugin-kit.lock.json',
   'lib/generated/skills-index.js',
   'upstream/upstream.lock.json',
+  'upstream/extra-sources.lock.json',
   'upstream/marketplace.json',
   'upstream/validate-package.py',
   'upstream/gitattributes',
   'upstream/LICENSE',
 ])
 
-function isAllowedPath(p) {
+export function isAllowedPath(p) {
   if (ALLOWED_EXACT.has(p)) return true
-  if (p.startsWith('skills/') || p.startsWith('vendor/plugin-kit/')) {
+  if (/^licenses\/[a-z0-9-]+-LICENSE\.txt$/.test(p)) return true
+  if (p.startsWith('skills/') || p.startsWith('vendor/plugin-kit/') || p.startsWith('extra-skills/')) {
     const segs = p.split('/')
-    if (segs.some((s) => s === '..' || s === '.git' || s.startsWith('.sync'))) return false
+    if (segs.some((s) => s === '..' || s === '.git' || s.startsWith('.sync') || s.startsWith('.extra'))) return false
     return segs.length >= 3
   }
   return false
@@ -33,7 +34,6 @@ export function verifyStagedPatch() {
   for (const name of names) {
     if (!isAllowedPath(name)) problems.push(`Disallowed path in sync patch: ${name}`)
   }
-  // Reject any staged symlinks (120000) or gitlinks (160000).
   const stagedEntries = git(['ls-files', '-s']).trim().split('\n').filter(Boolean)
   for (const line of stagedEntries) {
     const mode = line.split(/\s+/)[0]

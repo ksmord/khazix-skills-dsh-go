@@ -1,149 +1,138 @@
-# dsh-khazix-skills（卡兹技能箱 · dsh-go 原生插件）
+# dsh-khazix-skills（精选技能箱 · dsh-go 原生插件）
 
 [![CI](https://github.com/ksmord/khazix-skills-dsh-go/actions/workflows/ci.yml/badge.svg)](https://github.com/ksmord/khazix-skills-dsh-go/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ksmord/khazix-skills-dsh-go?include_prereleases)](https://github.com/ksmord/khazix-skills-dsh-go/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-把 [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) 的 **7 个实用 Skill** 原封不动地带进 **dsh-go（DeepSeek Harness 手机 App）**，做成一个真正的原生插件：
+一个为 **dsh-go（DeepSeek Harness 手机 App）** 打造的精选技能包。它把三套知名开源技能库放在一起做了**逐项查重与冲突剔除**，最终精选出 **25 个互不冲突、全部跑在本机 DSH 子代理/本机工具上的技能**，配上手机原生面板，并自动跟随上游技能和官方 `@dsh-go/plugin-kit` SDK 更新。
 
-- **模型能用**：通过 DSH 官方 `ctx.skills.registerProvider` 把 7 个技能注册进技能目录，模型可用 `skill` 工具自动加载，用户在 `/` 菜单的「技能」组和 App「技能」页也能直接调用。每个技能的 `SKILL.md` 和参考文件、脚本**逐字节保持上游原样**（连 `aihot` 官方镜像都不动一个字节），靠 `resourceBase` 指向包内真实目录解析 `references/`、`scripts/`。
-- **手机原生界面能用**：2 个输入框胶囊、2 个长按消息菜单、1 条状态条、2 个加号工具、2 个会话信息操作、4 个原生面板（视图全部通过官方 `@dsh-go/plugin-kit` 检查器与测试宿主验证）。
-- **两条上游自动跟随**：
-  - 每天定时检查 `KKKKhazix/khazix-skills` 的新提交/新版本，自动同步技能、升级版本、跑测试并发 Release；
-  - 自动跟踪 `ccch1mneyyy/dsh-Go` 的 `sdk/plugin-kit` 子树（因为官方 SDK 不发布到 npm），用 **Git tree SHA + blob SHA** 校验后升级 vendored SDK，跑回归测试通过后发布。
+### 当前整合的三条技能上游（MIT）
 
-## 一键安装（已装 dsh-go）
+| 上游来源 | 锁定版本 | 上游技能数 | 精选收录 | 剔除 |
+|---|---|---:|---:|---:|
+| [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) | `v1.4.3` | 7 | **6** | 1（`agent-cast`） |
+| [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | `5.3.3`（`skills` 目录快照） | 7 | **5** | 2 |
+| [cursor/plugins · pstack](https://github.com/cursor/plugins/tree/main/pstack) | `0.15.51` | 60 + 3 个 Slack Bot 运维技能 | **14** | 49 |
 
-在能访问目标主机的终端里执行（手机本机引擎的 profile 名是 `web`）：
+**合计：上游 77 个候选 → 精选 25 个（剔除 52 个重复、冲突或环境不适配项）。**
+完整逐项对比、排除名单与冲突理由见：[docs/SKILL-AUDIT.md](./docs/SKILL-AUDIT.md)。
+
+---
+
+## 一、收录的 25 个技能
+
+### Khazix 精选 6 个（已剔除外部 CLI 的 `agent-cast`）
+| 技能 | 用途 |
+|---|---|
+| `leader` | 把一句话想法拆成可直接用 `/goal` 执行的任务书 |
+| `storage-analyzer` | 全程只读的磁盘扫描与 🟢/🟡/🔴 三色清理分级、HTML 报告 |
+| `aihot` | 免 Key 实时查询 AIHOT 日报与行业动态 |
+| `neat-freak` | 收尾对齐项目文档、`AGENTS.md`/`CLAUDE.md` 规则与记忆 |
+| `hv-analysis` | 纵轴历史因果 × 横轴竞品对比的深度研究报告 |
+| `khazix-writer` | 卡兹克文风的公众号长文创作与改写 |
+
+### Ponytail 精选 5 个（极简工程派）
+| 技能 | 用途 |
+|---|---|
+| `ponytail` | “懒的高级工程师”模式：最小完整改动，复用现有代码与标准库 |
+| `ponytail-review` | 按正确→安全→负载→测试→精简的顺序评审代码改动（只出报告） |
+| `ponytail-audit` | 全仓库/模块级质量体检（bug、安全、负载、风险未测代码） |
+| `ponytail-debt` | 扫描 `shortcut:` 注释生成技术债台账（只读） |
+| `ponytail-task-to-pr` | worktree → 编码测试 → 评审修复闭环 → 开 GitHub PR（需 `git` 与已登录的 `gh` CLI） |
+
+### pstack 精选 14 个（全部适配为 DSH 本机工具/子代理）
+| 技能 | 用途 |
+|---|---|
+| `tdd` | 一次一个失败测试的红-绿-重构循环 |
+| `typescript-best-practices` | TS 类型安全规范与模式表（内嵌本地原则参考文件） |
+| `how` | 派 1 个本机只读子代理做代码架构导读 |
+| `why` | 查 git 提交与 PR 讨论考证“为什么这样设计” |
+| `blast-radius` | 改前评估隐藏波及面，并派本机独立子代理交叉查漏 |
+| `arena` | **只用本机子代理**做多候选方案竞标、盲评打分、择优嫁接和实测 |
+| `reframe` | 升维重构问题，化解互相冲突的要求 |
+| `correct` | 把反复纠正的错误固化成架构边界、类型、lint 或测试 |
+| `technical-writing` | 软件 README / API / 开发者文档规范写作（配合 `unslop`） |
+| `unslop` | 去除文本中的 AI 套话、填充词和模板腔 |
+| `benchmark-checklist` | 核验性能测量是否可信（瓶颈、负载噪声、是否真做了功） |
+| `create-verification-skill` | 为当前项目生成 `.dsh/skills/verify-<app>/` 项目验收技能 |
+| `maintain-verification-skill` | 功能变更后维护项目验收技能与功能地图 |
+| `show-me-your-work` | 长任务 TSV 决策轨迹日志（自带 `log.sh`）与本机子代理收尾复盘 |
+
+> **为什么只跑本机子代理？** 你本机已有的 DSH 子代理配置原样生效。本插件把 `arena`、`how` 等技能里的 Cursor `Task`/`subagent_type`/`run_in_background` 参数改成了 DSH 原生 `subagent` 工具的用法，不依赖 Claude/Codex/Gemini 外部命令行，也不用重新设置模型。
+
+---
+
+## 二、安装 / 更新 / 卸载（dsh-go 手机 App）
 
 ```sh
-# 方式 A：安装最新 Release 打包产物（推荐，带固定文件名）
+# 安装最新 Release 打包产物（推荐）
 dsh plugin --profile web add https://github.com/ksmord/khazix-skills-dsh-go/releases/latest/download/dsh-khazix-skills.tgz
 
-# 方式 B：直接从 GitHub 仓库源码安装
-dsh plugin --profile web add github:ksmord/khazix-skills-dsh-go
-```
+# 或直接从 GitHub 仓库源码安装
+dsh plugin --profile web add git+https://github.com/ksmord/khazix-skills-dsh-go.git
 
-装完即生效（Cordis bundle 层自动组合），也可以把本仓库克隆到本机后目录安装：
-
-```sh
-git clone https://github.com/ksmord/khazix-skills-dsh-go.git
-dsh plugin --profile web add ./khazix-skills-dsh-go
-dsh --profile web --dump-config   # 可确认 bundle 已挂载
-```
-
-更新到新版（上游同步发布新版后）：
-
-```sh
-# 重装 latest 固定地址（加 --force 强制刷新缓存）
+# 更新到最新版（强制刷新缓存）
 dsh plugin --profile web add https://github.com/ksmord/khazix-skills-dsh-go/releases/latest/download/dsh-khazix-skills.tgz --force
-# 或指定版本号，永不走缓存：
-dsh plugin --profile web add https://github.com/ksmord/khazix-skills-dsh-go/releases/download/v1.4.3/dsh-khazix-skills-1.4.3.tgz
-```
 
-> 改了 `lib/` 代码后的更新：原生清单会自动重读；Cordis 宿主侧 `lib/` 代码在下次引擎重启时加载。技能目录在重启前已通过热加载进入技能列表。
-
-卸载：
-
-```sh
+# 卸载
 dsh plugin --profile web remove dsh-khazix-skills
 ```
 
-## 原生界面里都有什么
+装完即生效；Cordis 宿主侧 `lib/` 若有更新，在 App「引擎」页重启一次引擎即可加载最新代码。技能列表支持热加载。
 
-| 位置 | 名称 | 干什么 | 对应上游技能 |
-|---|---|---|---|
-| 输入框上方胶囊 | **卡兹技能** | 打开「卡兹技能」总览面板 | 全部 7 个 |
-| 输入框上方胶囊 | **想法变目标** | 读取输入框草稿，套 `leader` 流程拆成 `/goal` 任务书 | `leader` |
-| 长按消息菜单 | **卡兹克润色** | 把该条消息交给 `khazix-writer` 文风润色 | `khazix-writer` |
-| 长按消息菜单 | **多模型审稿** | 用 `agent-cast` 请其他模型独立审这份回答 | `agent-cast` |
-| 状态条 | **卡兹技能 N 项** | 一眼看到插件状态，点开总览面板 | 全部 |
-| 加号工具（较新 App） | **AI 日报 / 空间扫描** | 直接打开对应面板 | `aihot` / `storage-analyzer` |
-| 会话信息菜单 | **收尾对齐 / 空间分析** | 触发 `neat-freak` 收尾 / 打开存储面板 | `neat-freak` / `storage-analyzer` |
-| 面板 1：**卡兹技能** | 技能箱 Hub | 显示上游版本与开启数；点任意技能行把触发提示词填进输入框；「开关技能」模式可逐技能启停（用 `ctx.dshGo.storage` 持久化，并调用 `control.invalidate()` 实时刷新注册表） | 全部 7 个（上游以后新增技能也会自动出现在列表里） |
-| 面板 2：**AI 日报** | AIHOT 速览 | 拉取 24h 重点 / AI 日报 / 当前最热 / 近 7 天（直连官方 agent API，带压缩协商和 UA），面板内预览 + 复制全文 + 填入输入框；联网走延后效果（`pending`），不卡界面 | `aihot` |
-| 面板 3：**空间清理** | 只读扫描 | 展示根分区占用，按钮执行 `python3 .../scripts/scan.py` 只读扫描并保存原始 JSON，摘要实时 patch 到面板；「交给 AI 分析」填入分级建议指令 | `storage-analyzer` |
-| 面板 4：**多模型协作** | Agent Cast | 查看/扫描本机安装的 AI 命令行助手（`cast.py show` / `setup`），5 个场景（随便问/出方案/看方案/审改动/派活干）一键填入输入框 | `agent-cast` |
+## 三、原生界面入口
 
-在对话里也可以直接说人话触发，例如：
+- **输入框上方 2 个胶囊**：`卡兹技能`（打开精选技能面板）、`想法变目标`（读取输入框草稿走 `leader` 生成目标书）。
+- **长按消息菜单 2 项**：`卡兹克润色`（走 `khazix-writer`）、`子代理审稿`（派**本机只读子代理**结合 `ponytail-review` 独立评审）。
+- **状态条 / 加号工具 / 会话信息菜单**：打开面板、AI 日报与空间扫描、触发 `neat-freak` 收尾。
+- **4 个原生面板**（对话详情「插件」页签或「全部功能」中打开）：
+  1. **卡兹技能（Hub）**：显示插件版本和 Khazix/Ponytail/pstack 技能数量；25 行技能列表一键填入触发提示词；「开关技能」模式逐技能启停（用桥接 KV 持久化并实时 `invalidate()` 注册表）。
+  2. **AI 日报**：拉取 AIHOT 的 24h / 日报 / 最热 / 近 7 天，预览 + 复制全文 + 填入输入框。
+  3. **空间清理**：只读运行 `scan.py` 并保存 JSON，实时把摘要 patch 到面板，一键交给 AI 分级分析。
+  4. **本机子代理**：纯本机 `subagent` 协作入口（子代理审稿、arena 多方案竞标、how 导读、why 考证、本机并行拆活），不含任何外部 CLI 调用。
 
-- 「今天 AI 圈有什么大事」→ 自动命中 `aihot`
-- 「帮我把这句话润色成卡兹克风格：……」→ 命中 `khazix-writer`
-- 「用横纵分析法研究一下 OpenAI」→ 命中 `hv-analysis`
-- 「帮我清理一下空间，看看什么占地方」→ 命中 `storage-analyzer`（全程先只读）
-- 「把这个想法写成目标书，我要让 agent 跑一晚上」→ 命中 `leader`
-- 「干完活了，把文档和 AGENTS.md 对齐一下」→ 命中 `neat-freak`
-
-## 运行环境注意
-
-- **DSH 版本**：`engines.dsh` 声明 `>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0`（实机验证宿主：`0.3.0-rc.2`，`dshGoBridge 0.5.0`）。仅用官方公开接口（`ctx.inject(['skills'])`、`ctx.skills.registerProvider`、`ctx.dshGo`），没有桥接的纯 DSH Web 宿主也会正常加载全部技能，只是不画手机原生 UI。
-- **同名优先级**：DSH 按 rank 裁决同名技能；用户放在 `$DSH_HOME/skills/`（用户级目录）里的同名技能优先于插件内置副本，方便覆盖定制。
-- **agent-cast 需要被调用的 CLI**：它调用的是目标主机里真实安装的 Claude Code / Codex / Gemini CLI 等。没装时面板会如实显示扫描结果，不影响其他 6 个技能。
-- **AIHOT**：直连 `https://aihot.news/api/v1/agent/...`，需要主机能联网；无 API Key。
-- **storage-analyzer**：需要 `python3`（dsh-go 的 Ubuntu 环境自带）。原生面板只跑只读扫描与摘要，删除动作严格留给对话里用户确认后执行。
-- **hv-analysis 的 PDF 导出**：调用技能内 `md_to_pdf.py`；如果主机缺少 PDF 引擎或中文字体，模型会按技能说明降级交付 Markdown/HTML。
-
-## 目录与实现结构
+## 四、目录与自动更新机制
 
 ```text
-.
-├── package.json                  # dsh.bundle.patch + dshGo 清单（原生 UI 声明）
-├── cordis.patch.yml              # Cordis bundle 挂载声明
-├── skills/                       # 上游 7 个技能目录（原样同步，不改一字节；npm 包内一并分发）
-├── upstream/                     # 上游 marketplace.json、LICENSE、validate-package.py、upstream.lock.json
-├── vendor/plugin-kit/            # 从 ccch1mneyyy/dsh-Go 同步的官方 @dsh-go/plugin-kit（含 lib/bin/schema/types）
-│   └── (vendor/plugin-kit.lock.json 记录子树 SHA、commit、对应 App Release)
+├── package.json                 # dsh.bundle.patch + dshGo 原生清单 + 打包文件白名单
+├── curated.json                 # 精选策展配置（排除名单、来源地址、描述与调用策略覆盖）
+├── skills/                      # Khazix 完整只读镜像（7 个目录逐字节同步，其中 agent-cast 只镜像不注册）
+├── extra-skills/                # 从 Ponytail(5) 与 pstack(14) 同步并做确定性 DSH 补丁的技能目录
+├── licenses/                    # 各上游 LICENSE 原件副本
+├── upstream/                    # Khazix 锁文件、extra-sources.lock.json 与上游校验脚本
+├── vendor/plugin-kit/           # 官方 @dsh-go/plugin-kit（不发布 npm，按子树 SHA 同步）
 ├── lib/
-│   ├── index.js                  # Cordis apply(ctx)：注册 skills provider + 注入 dshGo 原生 UI
-│   ├── skills.js                 # 零依赖 frontmatter 解析 + SkillProvider（list/get、resourceBase）
-│   ├── views.js                  # 4 个面板、状态条、菜单/胶囊回调与延后效果（用 plugin-kit 构造函数）
-│   ├── prompts.js                # 7 个技能的一键触发提示词模板
-│   ├── net.js / storage.js / cast.js  # AIHOT 拉取、scan.py 执行与摘要、cast.py 封装
-│   └── generated/skills-index.js # 构建期生成（由 scripts/build-index.mjs 产出）
-├── scripts/
-│   ├── sync-skills.mjs           # 同步上游技能（Git blob SHA 校验、aihot 字节不变、幂等、自动升版本）
-│   ├── sync-sdk.mjs              # 同步官方 plugin-kit SDK（Git tree SHA 校验、协议主版本守卫）
-│   ├── verify-sync.mjs           # 离线校验本地技能与 SDK 未被手改、索引新鲜、上游结构规则全过
-│   ├── build-index.mjs           # 生成 lib/generated/skills-index.js
-│   └── pack-release.mjs          # npm pack + 产物清单/软链/路径检查 + SHA256SUMS
-└── .github/workflows/
-    ├── ci.yml                    # 每次 push/PR：单测 + check.mjs --load + 同步一致性 + 打包结构检查
-    └── sync.yml                  # 每天定时（UTC 03:17）+ 手动触发：双上游同步 → 无写 token 测试门禁 → 最小权限发布
+│   ├── skills.js                # 多目录 resourceBase SkillProvider（支持 per-skill invocation 策略）
+│   ├── views.js / prompts.js    # 4 个面板、25 个技能提示词与本地子代理工作流
+│   └── generated/skills-index.js
+└── scripts/
+    ├── sync-skills.mjs          # 同步 Khazix 镜像（Git blob/tree SHA 校验）
+    ├── sync-extra.mjs           # 同步 Ponytail / pstack 精选技能并重放本地适配补丁
+    ├── lib/extra-patches.mjs    # 精确上下文替换补丁（上游改写原句则抛错失败，拒绝半残补丁）
+    ├── verify-sync.mjs          # 镜像完整性、剔除项未泄露、死链与索引新鲜度全量校验
+    └── verify-patch.mjs         # 自动补丁路径与 package.json 字段白名单门禁
 ```
 
-## 关于「升级 SDK、跟随上游更新」的设计
+**自动升级策略**（GitHub Actions `sync.yml`，每天 UTC 03:17 + 手动触发）：
+1. **三技能上游**：分别跟踪 Khazix `main`、Ponytail `skills` 路径提交、pstack `pstack/skills` 路径提交。已收录技能内容没变就不升版本；有变化时三个同步脚本用 `--no-bump` 只写内容，最后由 `auto-version.mjs` **统一只升一次版本号**并自动生成 Release `.tgz` 和 `SHA256SUMS`。
+2. **补丁安全**：补丁替换全部做精确上下文断言，上游改动对应句子会导致同步测试失败并开 Issue，不会静默发布改坏一半的技能；`curated.json`、`.github/`、`scripts/`、`lib/` 均不在自动补丁白名单内。
+3. **官方 SDK `@dsh-go/plugin-kit`**：监控 `ccch1mneyyy/dsh-Go` 的 `sdk/plugin-kit` 子树 SHA，用 Git tree 哈希和逐 blob 哈希双重核对后替换；若协议主版本 `PROTOCOL` 不再是 `1`，替换前直接拒绝自动合并。
 
-### 1. 技能上游 `KKKKhazix/khazix-skills`
-- 每次运行读取上游 `main` 最新 commit，通过 Git Tree API 找到每个含 `SKILL.md` 的技能目录，逐文件从 `raw.githubusercontent.com` 下载并**核对 Git blob SHA-1**。
-- 用 `git tree SHA-1` 对比整个技能目录是否与上游目录树完全一致（`gitTreeSha` 记录在 `upstream.lock.json`）。CI 里的 `verify-sync.mjs` 每次都会重算比对，任何人手改了 `skills/`（尤其是 `aihot` 镜像）都会被立刻拦住。
-- 版本策略：上游 `marketplace.json` 版本高于当前插件版本时，插件版本直接对齐上游 `X.Y.Z`；上游版本没变但技能文件有更新、或只有 SDK 升级时，插件 `patch` 位 +1，保证版本号严格单调递增。只改了上游 README 等无关文件时，仅更新 lock 中的 commit 指针，不刷版本号。
-
-### 2. 官方插件 SDK `@dsh-go/plugin-kit`
-- 官方明确说明 **plugin-kit 不发布到 npm**（见 [sdk/README.md](https://github.com/ccch1mneyyy/dsh-Go/blob/main/sdk/README.md)），所以本仓库把它完整 vendored 在 `vendor/plugin-kit/`，并在运行时直接 `import` 它的视图/效果构造函数（打包文件包含 `vendor/plugin-kit/lib`，因此插件本身不需要任何 npm 运行时依赖）。
-- `sync-sdk.mjs` 查询 GitHub「最近一次修改 `sdk/plugin-kit` 路径的提交」及其子树 Git tree SHA，与 `vendor/plugin-kit.lock.json` 对比；变了就整目录替换并逐 blob 校验。
-- **防失控守卫**：同步后若发现桥接原生协议主版本（`PROTOCOL`）不再等于 `1`，脚本在替换前直接失败退出，不会强推 `main`；工作流测试失败时也只开 Issue 报警，不会污染主分支。
-
-### 3. 安全边界（不让不可信上游代码碰到写权限 token）
-- CI 测试 job 只有 `contents: read`：在里面跑上游校验脚本、vendored SDK 的 `check.mjs` 和本项目测试。
-- 同步测试通过后只产出 `git diff` 补丁（且严格限制只能改 `skills/`、`vendor/plugin-kit/`、`upstream/`、`lib/generated/skills-index.js`、`package.json` 这几个白名单路径；拒绝任何 `.github/`、`scripts/`、测试文件变动）。
-- 发布 job 只有 `contents: write` 且**从不执行上游脚本**：在干净 checkout 上 `git apply` 补丁、提交、用**未改动的本仓库脚本**打包并发 Release。并发由 `concurrency` 组串行化；版本已提交但 Release 漏发时，手动重跑 `Sync upstream & SDK` 可续发同一版本。
-
-## 开发与本地检查
+## 五、开发自检
 
 ```sh
-npm test                                  # node --test（零 npm 依赖即可跑）
-npm run check                             # 官方 plugin-kit 检查器 --load + 同步/镜像校验
-node vendor/plugin-kit/bin/check.mjs . --load
-node scripts/sync-skills.mjs --offline
-node scripts/sync-sdk.mjs --offline
-npm run pack:release                      # 生成 release/*.tgz 与 SHA256SUMS
+npm test                                  # 契约 + 真实 DSH SkillRegistry（本机装有 DSH 时）+ 面板/延后效果 + 打包测试
+npm run check                             # plugin-kit 官方 --load 检查 + 全量同步/镜像一致性校验
+node scripts/sync-extra.mjs --offline     # 校验 19 个扩展技能本地哈希与锁一致
+node scripts/validate-upstream.mjs        # 运行上游原版 validate-package.py（需 PyYAML）
 ```
 
-## 许可与致谢
+## 六、许可与致谢
 
-- 本项目代码采用 [MIT](./LICENSE)。
-- 上游技能来自卡兹克（数字生命卡兹克）的 [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills)（MIT License，见 `upstream/LICENSE`）；其中 `aihot` 为 AIHOT 官方发行文件的只读镜像（MIT，`skills/aihot/LICENSE`）。
-- `@dsh-go/plugin-kit` 来自 DSH-TUI（ccch1mneyyy）的 [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)（MIT License，见 `vendor/plugin-kit/LICENSE`）。
-- 与 KKKKhazix、DSH 官方保持独立；这是社区适配插件。
+- 插件工程代码采用 [MIT](./LICENSE)。
+- Khazix Skills 版权归卡兹克及贡献者（MIT，`upstream/LICENSE`）；`aihot` 为官方只读镜像（MIT，`skills/aihot/LICENSE`）。
+- Ponytail 版权归 DietrichGebert（MIT，`licenses/ponytail-LICENSE.txt`）。`extra-skills/` 内副本按 MIT 许可附带保留声明。
+- pstack 版权归 Lauren Tan / Cursor 贡献者（MIT，`licenses/pstack-LICENSE.txt`）。`extra-skills/` 中对 pstack 技能的本地化适配（改本机 `subagent`、改 `.dsh/skills` 路径、合并本地参考文档）均已在上文和审计文档中公开说明。
+- `@dsh-go/plugin-kit` 版权归 DSH-TUI / ccch1mneyyy（MIT，`vendor/plugin-kit/LICENSE`）。
 
-English version: [README.en.md](./README.en.md)
+English: [README.en.md](./README.en.md)

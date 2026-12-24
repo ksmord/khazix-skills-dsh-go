@@ -51,21 +51,36 @@ jobs:
       - name: Install PyYAML for upstream validator
         run: python3 -m pip install pyyaml --break-system-packages 2>/dev/null || python3 -m pip install --user pyyaml
 
-      - name: Sync skills from KKKKhazix/khazix-skills
+      - name: Sync Khazix skills (no version bump yet)
         if: ${{ !inputs.publish_only }}
-        run: node scripts/sync-skills.mjs --summary "$RUNNER_TEMP/skills-summary.md" ${{ inputs.force_skills && '--force' || '' }}
+        run: |
+          OUT="$RUNNER_TEMP/out-khazix.txt"
+          node scripts/sync-skills.mjs --no-bump --summary "$RUNNER_TEMP/skills-summary.md" ${{ inputs.force_skills && '--force' || '' }} | tee "$OUT"
+          grep '^RESULT_JSON=' "$OUT" | tail -1 | sed 's/^RESULT_JSON=//' > "$RUNNER_TEMP/r-khazix.json"
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Sync plugin-kit SDK from ccch1mneyyy/dsh-Go
+      - name: Sync Ponytail and pstack curated skills (no version bump yet)
         if: ${{ !inputs.publish_only }}
-        run: node scripts/sync-sdk.mjs --summary "$RUNNER_TEMP/sdk-summary.md" ${{ inputs.force_sdk && '--force' || '' }}
+        run: |
+          OUT="$RUNNER_TEMP/out-extra.txt"
+          node scripts/sync-extra.mjs --no-bump --summary "$RUNNER_TEMP/extra-summary.md" | tee "$OUT"
+          grep '^RESULT_JSON=' "$OUT" | tail -1 | sed 's/^RESULT_JSON=//' > "$RUNNER_TEMP/r-extra.json"
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Rebuild deterministic index
+      - name: Sync plugin-kit SDK (no version bump yet)
         if: ${{ !inputs.publish_only }}
-        run: npm run build:index
+        run: |
+          OUT="$RUNNER_TEMP/out-sdk.txt"
+          node scripts/sync-sdk.mjs --no-bump --summary "$RUNNER_TEMP/sdk-summary.md" ${{ inputs.force_sdk && '--force' || '' }} | tee "$OUT"
+          grep '^RESULT_JSON=' "$OUT" | tail -1 | sed 's/^RESULT_JSON=//' > "$RUNNER_TEMP/r-sdk.json"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Bump plugin version at most once across all sources
+        if: ${{ !inputs.publish_only }}
+        run: node scripts/auto-version.mjs "$RUNNER_TEMP/r-khazix.json" "$RUNNER_TEMP/r-extra.json" "$RUNNER_TEMP/r-sdk.json"
 
       - name: Run full tests and official checks on synced tree
         run: |
@@ -83,7 +98,7 @@ jobs:
           node scripts/verify-patch.mjs
           mkdir -p "$RUNNER_TEMP/sync-bundle"
           git diff --cached --binary HEAD > "$RUNNER_TEMP/sync-bundle/sync.patch"
-          cp -f "$RUNNER_TEMP/skills-summary.md" "$RUNNER_TEMP/sdk-summary.md" "$RUNNER_TEMP/sync-bundle/" 2>/dev/null || true
+          cp -f "$RUNNER_TEMP/skills-summary.md" "$RUNNER_TEMP/extra-summary.md" "$RUNNER_TEMP/sdk-summary.md" "$RUNNER_TEMP/sync-bundle/" 2>/dev/null || true
 
           BASE_SHA=$(git rev-parse HEAD)
           VERSION=$(node -p "require('./package.json').version")
@@ -107,6 +122,8 @@ jobs:
             echo "## 自动同步结果"
             echo ""
             if [ -s "$RUNNER_TEMP/skills-summary.md" ]; then cat "$RUNNER_TEMP/skills-summary.md"; fi
+            echo ""
+            if [ -s "$RUNNER_TEMP/extra-summary.md" ]; then cat "$RUNNER_TEMP/extra-summary.md"; fi
             echo ""
             if [ -s "$RUNNER_TEMP/sdk-summary.md" ]; then cat "$RUNNER_TEMP/sdk-summary.md"; fi
             echo ""
@@ -184,7 +201,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
           RELEASE_COMMIT: ${{ steps.commit.outputs.head_sha }}
-          SUMMARY_FILES: ${{ runner.temp }}/sync-bundle/skills-summary.md,${{ runner.temp }}/sync-bundle/sdk-summary.md
+          SUMMARY_FILES: ${{ runner.temp }}/sync-bundle/skills-summary.md,${{ runner.temp }}/sync-bundle/extra-summary.md,${{ runner.temp }}/sync-bundle/sdk-summary.md
         run: node scripts/publish-release.mjs
 
   notify-failure:

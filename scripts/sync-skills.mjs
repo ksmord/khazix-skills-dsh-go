@@ -125,6 +125,7 @@ async function main() {
       buildIndex()
       if (opts.summary) writeFileSync(opts.summary, '上游技能无变化（幂等跳过）。\n')
       console.log('upstream skills unchanged — skipped cleanly (idempotent)')
+      console.log('RESULT_JSON=' + JSON.stringify({ artifactChanged: false }))
       return
     }
 
@@ -163,7 +164,7 @@ async function main() {
     buildIndex()
 
     let newVersion = pkg.version
-    if (artifactChanged) {
+    if (artifactChanged && !opts['no-bump']) {
       newVersion = nextPatchVersion(pkg.version, upstreamVersion, 'skills')
       if (newVersion !== pkg.version) {
         pkg.version = newVersion
@@ -184,6 +185,7 @@ async function main() {
     ]
     if (opts.summary) writeFileSync(opts.summary, summaryLines.join('\n'))
     console.log(JSON.stringify({ changed: true, artifactChanged, version: newVersion, commit, skills: found.length }))
+    console.log('RESULT_JSON=' + JSON.stringify({ artifactChanged }))
   } finally {
     rmSync(staging, { recursive: true, force: true })
   }

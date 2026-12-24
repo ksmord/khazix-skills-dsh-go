@@ -54,13 +54,14 @@ export function packRelease() {
     .map((n) => `${sha256Hex(readFileSync(join(releaseDir, n)))}  ${n}`)
     .join('\n') + '\n'
   writeFileSync(join(releaseDir, 'SHA256SUMS'), sums)
-  return { version: pkg.version, versioned, stable, sha256SumsPath: join(releaseDir, 'SHA256SUMS'), skillCount: skillNames.length }
+  const extraCount = existsSync(join(ROOT, 'extra-skills')) ? readdirSync(join(ROOT, 'extra-skills')).filter((n) => existsSync(join(ROOT, 'extra-skills', n, 'SKILL.md'))).length : 0
+  return { version: pkg.version, versioned, stable, sha256SumsPath: join(releaseDir, 'SHA256SUMS'), skillCount: skillNames.length, extraSkillCount: extraCount }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   try {
     const r = packRelease()
-    console.log(`packed v${r.version} (${r.skillCount} skills):`)
+    console.log(`packed v${r.version} (${r.skillCount} khazix mirror + ${r.extraSkillCount} extra skills, curated active set inside):`)
     console.log(`  ${r.versioned}`)
     console.log(`  ${r.stable}`)
     console.log(`  ${r.sha256SumsPath}`)

@@ -1,0 +1,175 @@
+{
+  "sources": {
+    "ponytail": {
+      "repo": "DietrichGebert/ponytail",
+      "ref": "main",
+      "subpath": "skills",
+      "commit": "ebd1742556064e4e87d94a8060ab19626d48bef8",
+      "commitDate": "2026-12-11T23:24:13Z",
+      "commitTitle": "feat(skills): add /ponytail-task-to-pr, a task in, a reviewed PR out (#1633)",
+      "version": "5.3.3",
+      "subtreeSha": "488bc7ff9cd89e1082e2fc316b8289ae5beb2aea",
+      "licenseFile": "licenses/ponytail-LICENSE.txt",
+      "skills": {
+        "ponytail": {
+          "upstreamTreeSha": "e8d3fa76e7ff9223a784dbd4bcfc9ff46b3fa55d",
+          "localGitTreeSha": "e8d3fa76e7ff9223a784dbd4bcfc9ff46b3fa55d",
+          "localSha256": "d3cd45b2528bdee42ea8bc90b3210ff374f332c4f0c583fb780d2be659a4949a",
+          "fileCount": 1,
+          "patchesApplied": []
+        },
+        "ponytail-audit": {
+          "upstreamTreeSha": "0c1468092a2b011b7acd369becea098f0c17f1c0",
+          "localGitTreeSha": "0c1468092a2b011b7acd369becea098f0c17f1c0",
+          "localSha256": "b1d99bca4aff5fecca4f4e9a516572ccb7cf507032b5dc3f68c876222e6f790f",
+          "fileCount": 1,
+          "patchesApplied": []
+        },
+        "ponytail-debt": {
+          "upstreamTreeSha": "16c3b7953629510afa8f061f0fefa61a104e3020",
+          "localGitTreeSha": "16c3b7953629510afa8f061f0fefa61a104e3020",
+          "localSha256": "1710f1bf542cc94851125d0b7553b07e832d5fb4d0a07b7519ec5db62c18bf86",
+          "fileCount": 1,
+          "patchesApplied": []
+        },
+        "ponytail-review": {
+          "upstreamTreeSha": "9b36c08f8b581ba4ba1c6a77f63b17ba6c91eda9",
+          "localGitTreeSha": "9b36c08f8b581ba4ba1c6a77f63b17ba6c91eda9",
+          "localSha256": "9c5747faa71f1bba4ed37539d0a568f9866b32ebda9e2637fcae706288cd8a68",
+          "fileCount": 1,
+          "patchesApplied": []
+        },
+        "ponytail-task-to-pr": {
+          "upstreamTreeSha": "3732319833221b767c77457ac3eaa80b8705013f",
+          "localGitTreeSha": "3732319833221b767c77457ac3eaa80b8705013f",
+          "localSha256": "ad8c9ecba6acc206c7029d4355489f1724e32ea80347fe4c9c56549f615d0b8f",
+          "fileCount": 1,
+          "patchesApplied": []
+        }
+      }
+    },
+    "pstack": {
+      "repo": "cursor/plugins",
+      "ref": "main",
+      "subpath": "pstack/skills",
+      "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+      "commitDate": "2026-12-04T02:00:21Z",
+      "commitTitle": "feat(pstack): add /no-prose skill, eval playbook controls, and /reframe recipe (#1422)",
+      "version": "0.15.51",
+      "subtreeSha": "80b15c60170e0dd62a2738870d5502ec9551ac70",
+      "licenseFile": "licenses/pstack-LICENSE.txt",
+      "skills": {
+        "arena": {
+          "upstreamTreeSha": "817d869a7b0080e9c13871da8fa7166a70ff496a",
+          "localGitTreeSha": "42b286610d027dbd7328f0179a750656df901385",
+          "localSha256": "1b535192ba75fbbe0a044b69b4b25021b6f7508615ea45d2646b41ad5d7d7d60",
+          "fileCount": 1,
+          "patchesApplied": [
+            "arena-local-subagents"
+          ]
+        },
+        "benchmark-checklist": {
+          "upstreamTreeSha": "95621ebe5e1571f3689186adc741c2de2ab96552",
+          "localGitTreeSha": "95621ebe5e1571f3689186adc741c2de2ab96552",
+          "localSha256": "80b47fba3ab8b4896fbc096ee04d429043be3502756d4ee01616191414b17ad4",
+          "fileCount": 1,
+          "patchesApplied": []
+        },
+        "blast-radius": {
+          "upstreamTreeSha": "88d9b57545971959dd93878d6c6ac7f3a84737b8",
+          "localGitTreeSha": "88d9b57545971959dd93878d6c6ac7f3a84737b8",
+          "localSha256": "cd2bcd673a67f3f643fdfdf6d80f4ae1faf14334a42495118c19f459f49f4a6b",
+          "fileCount": 1,
+          "patchesApplied": []
+        },
+        "correct": {
+          "upstreamTreeSha": "5ebee6f7fe9cd7f97b1c698dbbf4f19ed8c4c5f4",
+          "localGitTreeSha": "5ebee6f7fe9cd7f97b1c698dbbf4f19ed8c4c5f4",
+          "localSha256": "f0fd5b7389ff34a09d938c1e0ce4b0597001e239b42ea0d31d4e607f42e6d9b3",
+          "fileCount": 1,
+          "patchesApplied": []
+        },
+        "create-verification-skill": {
+          "upstreamTreeSha": "5aa2dae2726d09d219397fbbedc1e9500a239d28",
+          "localGitTreeSha": "f00ee16efa83e51c7aaf4e2511d21a850cbc0838",
+          "localSha256": "50d50e07d27dd0424c94e28f98df5c6ad404eb84527d53f31f48a9c08b132a05",
+          "fileCount": 4,
+          "patchesApplied": [
+            "cursor-skills-dir-to-dsh-skills"
+          ]
+        },
+        "how": {
+          "upstreamTreeSha": "9c370cd686f570877a24997e9ccfba0f49096f00",
+          "localGitTreeSha": "79595a351cb52db1c28c87e4be76030b94b2fb22",
+          "localSha256": "dc9aac169a33660d50329e3cd400163f59fc2f6754a659e07837a5e725baaa22",
+          "fileCount": 1,
+          "patchesApplied": [
+            "how-local-subagent"
+          ]
+        },
+        "maintain-verification-skill": {
+          "upstreamTreeSha": "b6ce4dcdc378492f9acd55a4e56ae111204b4f11",
+          "localGitTreeSha": "ec59c65775deacfe8fb613aa17bb3465967ac156",
+          "localSha256": "5077d3947b4b025d9a21d538bb7cf9514b8b099eec46869ad34870c3dcb73069",
+          "fileCount": 1,
+          "patchesApplied": [
+            "cursor-skills-dir-to-dsh-skills"
+          ]
+        },
+        "reframe": {
+          "upstreamTreeSha": "69c91262372cacf9182c0434077c4b8c844a9ebf",
+          "localGitTreeSha": "69c91262372cacf9182c0434077c4b8c844a9ebf",
+          "localSha256": "8d265c5840f69ef44ee92ba1ae937f804a77635473bc535d135a25d478b14dac",
+          "fileCount": 1,
+          "patchesApplied": []
+        },
+        "show-me-your-work": {
+          "upstreamTreeSha": "80bcb3fb2a32b128b802ba77b6a67134f7070568",
+          "localGitTreeSha": "89ef5164a44f971a53d0c0f33556dfc65a41dcfd",
+          "localSha256": "125f86f5ecc7eb7e0af8f5346f9465ce25e113ed87e9fa230e8dd77c6e6b543c",
+          "fileCount": 3,
+          "patchesApplied": [
+            "show-me-your-work-dsh-adaptation"
+          ]
+        },
+        "tdd": {
+          "upstreamTreeSha": "1064da72ceca07bf7f36bddebada585bb59da7bc",
+          "localGitTreeSha": "1064da72ceca07bf7f36bddebada585bb59da7bc",
+          "localSha256": "ecbe68d9f4336c8001547e0119bd43fdc6e1d9c032dac9ca480608a9e5187f98",
+          "fileCount": 1,
+          "patchesApplied": []
+        },
+        "technical-writing": {
+          "upstreamTreeSha": "545f2339fc1812c1b8343dec8937054a0dc29155",
+          "localGitTreeSha": "545f2339fc1812c1b8343dec8937054a0dc29155",
+          "localSha256": "86aab57872db696f1d83d4e27bd7b47279bc4ce44fcb19060a7a99bd483013c7",
+          "fileCount": 1,
+          "patchesApplied": []
+        },
+        "typescript-best-practices": {
+          "upstreamTreeSha": "1ccca3c7c0d358c0cd5edd313cd03a31fc75ee5f",
+          "localGitTreeSha": "179222c0d3edd3efc0efb5d60c6cb9c59daf6931",
+          "localSha256": "37ad0fcfbb2bb1936e2d0f1e8530deb5e21d12909ca195a1cae52d1242f95fef",
+          "fileCount": 4,
+          "patchesApplied": [
+            "ts-principles-bundled-as-refs"
+          ]
+        },
+        "unslop": {
+          "upstreamTreeSha": "3319d5baa095167501a128703a008446dd099d0c",
+          "localGitTreeSha": "3319d5baa095167501a128703a008446dd099d0c",
+          "localSha256": "432ddef2ea5393ba820a2ff474f4a5dfe07b50f7c6c3e9c03906f4cdbb5c5d1c",
+          "fileCount": 1,
+          "patchesApplied": []
+        },
+        "why": {
+          "upstreamTreeSha": "2608dc2d93794dd7060b826b81b6da0be6bc673c",
+          "localGitTreeSha": "2608dc2d93794dd7060b826b81b6da0be6bc673c",
+          "localSha256": "1d91c9fd1bde9a849a7f275499919fa9c354e13801dbafc8a78f1db6a7ea8b23",
+          "fileCount": 1,
+          "patchesApplied": []
+        }
+      }
+    }
+  }
+}

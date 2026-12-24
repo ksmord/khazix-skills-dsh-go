@@ -74,6 +74,7 @@ async function main() {
   if (!opts.force && subtreeSha === prevLock.subtreeSha && localCheck.ok && latestAppRelease === prevLock.latestAppRelease) {
     if (opts.summary) writeFileSync(opts.summary, 'plugin-kit SDK 无变化（子树 SHA 一致）。\n')
     console.log(`plugin-kit unchanged (subtree ${subtreeSha.slice(0, 12)}) — skipped cleanly`)
+    console.log('RESULT_JSON=' + JSON.stringify({ artifactChanged: false }))
     return
   }
 
@@ -124,9 +125,12 @@ async function main() {
     }
     writeJsonIfChanged(lockPath, nextLock)
 
-    const newVersion = nextPatchVersion(initialVersion, null, 'sdk')
-    pkg.version = newVersion
-    writeJsonIfChanged(pkgPath, pkg)
+    let newVersion = initialVersion
+    if (!opts['no-bump']) {
+      newVersion = nextPatchVersion(initialVersion, null, 'sdk')
+      pkg.version = newVersion
+      writeJsonIfChanged(pkgPath, pkg)
+    }
 
     const summaryLines = [
       '## plugin-kit SDK 同步（已升级）',
@@ -141,6 +145,7 @@ async function main() {
     ]
     if (opts.summary) writeFileSync(opts.summary, summaryLines.join('\n'))
     console.log(JSON.stringify({ changed: true, version: newVersion, subtreeSha, commit }))
+    console.log('RESULT_JSON=' + JSON.stringify({ artifactChanged: true }))
   } finally {
     rmSync(stagingRoot, { recursive: true, force: true })
   }
