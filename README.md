@@ -32,6 +32,17 @@ dsh plugin --profile web add ./khazix-skills-dsh-go
 dsh --profile web --dump-config   # 可确认 bundle 已挂载
 ```
 
+更新到新版（上游同步发布新版后）：
+
+```sh
+# 重装 latest 固定地址（加 --force 强制刷新缓存）
+dsh plugin --profile web add https://github.com/ksmord/khazix-skills-dsh-go/releases/latest/download/dsh-khazix-skills.tgz --force
+# 或指定版本号，永不走缓存：
+dsh plugin --profile web add https://github.com/ksmord/khazix-skills-dsh-go/releases/download/v1.4.3/dsh-khazix-skills-1.4.3.tgz
+```
+
+> 改了 `lib/` 代码后的更新：原生清单会自动重读；Cordis 宿主侧 `lib/` 代码在下次引擎重启时加载。技能目录在重启前已通过热加载进入技能列表。
+
 卸载：
 
 ```sh
