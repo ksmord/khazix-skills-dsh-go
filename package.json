@@ -1,0 +1,220 @@
+{
+  "name": "dsh-khazix-skills",
+  "version": "1.4.3",
+  "description": "Khazix Skills 的 dsh-go 原生插件：内置 7 个 Agent Skills、技能箱面板、AIHOT 日报、只读空间扫描和多模型协作入口，自动跟随上游技能与官方 plugin-kit 更新。",
+  "license": "MIT",
+  "author": "ksmord",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "skills",
+    "vendor/plugin-kit/lib",
+    "vendor/plugin-kit/LICENSE",
+    "upstream/upstream.lock.json",
+    "upstream/marketplace.json",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "NOTICE"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "dsh-bundle",
+    "dsh-go",
+    "dsh-go-plugin",
+    "khazix",
+    "agent-skills",
+    "aihot"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ksmord/khazix-skills-dsh-go.git"
+  },
+  "homepage": "https://github.com/ksmord/khazix-skills-dsh-go",
+  "bugs": "https://github.com/ksmord/khazix-skills-dsh-go/issues",
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node vendor/plugin-kit/bin/check.mjs . --load && node scripts/verify-sync.mjs",
+    "build:index": "node scripts/build-index.mjs",
+    "sync:skills": "node scripts/sync-skills.mjs",
+    "sync:sdk": "node scripts/sync-sdk.mjs",
+    "verify:sync": "node scripts/verify-sync.mjs",
+    "pack:release": "node scripts/pack-release.mjs",
+    "validate:upstream": "node scripts/validate-upstream.mjs",
+    "verify:patch": "node scripts/verify-patch.mjs",
+    "publish:release": "node scripts/publish-release.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "卡兹技能箱",
+      "en": "Khazix Skills"
+    },
+    "icon": "tool",
+    "wants": [
+      "draft",
+      "message"
+    ],
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "open-hub",
+          "label": {
+            "zh": "卡兹技能",
+            "en": "Skills"
+          },
+          "icon": "tool",
+          "effect": {
+            "type": "open",
+            "page": "panel:hub"
+          }
+        },
+        {
+          "id": "leader-goal",
+          "label": {
+            "zh": "想法变目标",
+            "en": "To Goal"
+          },
+          "icon": "bolt"
+        }
+      ],
+      "message.actions": [
+        {
+          "id": "khazix-polish",
+          "label": {
+            "zh": "卡兹克润色",
+            "en": "Polish"
+          },
+          "icon": "document"
+        },
+        {
+          "id": "cast-review",
+          "label": {
+            "zh": "多模型审稿",
+            "en": "Cast Review"
+          },
+          "icon": "summary"
+        }
+      ],
+      "composer.tools": [
+        {
+          "id": "tool-aihot",
+          "label": {
+            "zh": "AI 日报",
+            "en": "AI Daily"
+          },
+          "icon": "globe",
+          "panel": "aihot"
+        },
+        {
+          "id": "tool-storage",
+          "label": {
+            "zh": "空间扫描",
+            "en": "Disk"
+          },
+          "icon": "folder",
+          "panel": "storage"
+        }
+      ],
+      "session.actions": [
+        {
+          "id": "session-neat",
+          "label": {
+            "zh": "收尾对齐",
+            "en": "Tidy Docs"
+          },
+          "icon": "chart"
+        },
+        {
+          "id": "session-storage",
+          "label": {
+            "zh": "空间分析",
+            "en": "Storage"
+          },
+          "icon": "folder"
+        }
+      ],
+      "composer.strip": [
+        {
+          "id": "khazix-strip",
+          "icon": "tool",
+          "text": {
+            "zh": "卡兹技能库",
+            "en": "Khazix Skills"
+          },
+          "panel": "hub"
+        }
+      ],
+      "panels": [
+        {
+          "id": "hub",
+          "title": {
+            "zh": "卡兹技能",
+            "en": "Skill Hub"
+          },
+          "icon": "tool",
+          "placement": [
+            "session.tab",
+            "features",
+            "plugin"
+          ]
+        },
+        {
+          "id": "aihot",
+          "title": {
+            "zh": "AI 日报",
+            "en": "AI Daily"
+          },
+          "icon": "globe",
+          "placement": [
+            "session.tab",
+            "features",
+            "plugin"
+          ]
+        },
+        {
+          "id": "storage",
+          "title": {
+            "zh": "空间清理",
+            "en": "Storage"
+          },
+          "icon": "folder",
+          "placement": [
+            "session.tab",
+            "features",
+            "plugin"
+          ]
+        },
+        {
+          "id": "cast",
+          "title": {
+            "zh": "多模型协作",
+            "en": "Agent Cast"
+          },
+          "icon": "summary",
+          "placement": [
+            "session.tab",
+            "features",
+            "plugin"
+          ]
+        }
+      ]
+    }
+  }
+}

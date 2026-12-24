@@ -1,0 +1,20 @@
+Third-Party Notices for dsh-khazix-skills
+========================================
+
+1. Khazix Skills (skills/* except aihot, upstream/*)
+   Source: https://github.com/KKKKhazix/khazix-skills
+   License: MIT (full license text mirrored at upstream/LICENSE)
+   Upstream copyright holder(s): Khazix (数字生命卡兹克) and contributors.
+   The skill directories in skills/ are unmodified mirrors of upstream git trees
+   (verified via Git tree SHA-1 in upstream/upstream.lock.json).
+
+2. AIHOT Skill (skills/aihot)
+   Source: https://aihot.news/aihot-skill/ mirrored by KKKKhazix/khazix-skills
+   License: MIT (full license text in skills/aihot/LICENSE)
+   Mirror status: byte-for-byte official mirror; manifest.sha256 verified in CI.
+
+3. @dsh-go/plugin-kit (vendor/plugin-kit)
+   Source: https://github.com/ccch1mneyyy/dsh-Go (sdk/plugin-kit)
+   License: MIT, Copyright (c) 2026 DSH-TUI (ccch1mneyyy)
+   Full license text: vendor/plugin-kit/LICENSE
+   Used for view builders, effect constructors and authoring checks.

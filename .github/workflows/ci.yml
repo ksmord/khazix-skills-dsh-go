@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - README.md
+      - README.en.md
+      - CHANGELOG.md
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests, official check & upstream validator
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22.19.0'
+
+      - name: Install PyYAML for upstream validator
+        run: python3 -m pip install pyyaml --break-system-packages 2>/dev/null || python3 -m pip install --user pyyaml
+
+      - name: Unit and plugin-kit host tests
+        run: npm test
+
+      - name: Official @dsh-go/plugin-kit check (--load)
+        run: node vendor/plugin-kit/bin/check.mjs . --load
+
+      - name: Verify upstream skill and SDK mirror integrity
+        run: |
+          node scripts/verify-sync.mjs
+          node scripts/sync-skills.mjs --offline
+          node scripts/sync-sdk.mjs --offline
+
+      - name: Run unmodified upstream validate-package.py
+        run: node scripts/validate-upstream.mjs
+
+      - name: Pack and verify release tarball contents
+        run: node scripts/pack-release.mjs

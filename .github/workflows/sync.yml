@@ -1,0 +1,211 @@
+name: Sync upstream skills & plugin-kit SDK
+
+on:
+  schedule:
+    # Daily at 03:17 UTC (11:17 Asia/Shanghai). Idempotent when nothing changed.
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      force_skills:
+        description: 'Force re-download and re-verify upstream skills'
+        type: boolean
+        default: false
+      force_sdk:
+        description: 'Force re-download and re-verify @dsh-go/plugin-kit SDK'
+        type: boolean
+        default: false
+      publish_only:
+        description: 'Skip syncing; (re)publish GitHub Release for current main version'
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: upstream-sync-main
+  cancel-in-progress: false
+
+jobs:
+  sync-and-test:
+    name: Sync & verify (read-only token, no push)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      has_changes: ${{ steps.meta.outputs.has_changes }}
+      base_sha: ${{ steps.meta.outputs.base_sha }}
+      version: ${{ steps.meta.outputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22.19.0'
+
+      - name: Install PyYAML for upstream validator
+        run: python3 -m pip install pyyaml --break-system-packages 2>/dev/null || python3 -m pip install --user pyyaml
+
+      - name: Sync skills from KKKKhazix/khazix-skills
+        if: ${{ !inputs.publish_only }}
+        run: node scripts/sync-skills.mjs --summary "$RUNNER_TEMP/skills-summary.md" ${{ inputs.force_skills && '--force' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Sync plugin-kit SDK from ccch1mneyyy/dsh-Go
+        if: ${{ !inputs.publish_only }}
+        run: node scripts/sync-sdk.mjs --summary "$RUNNER_TEMP/sdk-summary.md" ${{ inputs.force_sdk && '--force' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Rebuild deterministic index
+        if: ${{ !inputs.publish_only }}
+        run: npm run build:index
+
+      - name: Run full tests and official checks on synced tree
+        run: |
+          npm test
+          node vendor/plugin-kit/bin/check.mjs . --load
+          node scripts/verify-sync.mjs
+          node scripts/validate-upstream.mjs
+          node scripts/pack-release.mjs
+
+      - name: Stage diff and enforce security allowlist
+        id: meta
+        run: |
+          set -euo pipefail
+          git add -A
+          node scripts/verify-patch.mjs
+          mkdir -p "$RUNNER_TEMP/sync-bundle"
+          git diff --cached --binary HEAD > "$RUNNER_TEMP/sync-bundle/sync.patch"
+          cp -f "$RUNNER_TEMP/skills-summary.md" "$RUNNER_TEMP/sdk-summary.md" "$RUNNER_TEMP/sync-bundle/" 2>/dev/null || true
+
+          BASE_SHA=$(git rev-parse HEAD)
+          VERSION=$(node -p "require('./package.json').version")
+          HAS_DIFF=false
+          if ! git diff --cached --quiet HEAD; then HAS_DIFF=true; fi
+
+          REL_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/v${VERSION}" || echo "000")
+          RELEASE_MISSING=false
+          if [ "$REL_STATUS" = "404" ]; then RELEASE_MISSING=true; fi
+
+          HAS_CHANGES=false
+          if [ "$HAS_DIFF" = "true" ] || [ "$RELEASE_MISSING" = "true" ] || [ "${{ inputs.publish_only }}" = "true" ]; then
+            HAS_CHANGES=true
+          fi
+
+          echo "base_sha=${BASE_SHA}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "has_changes=${HAS_CHANGES}" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "## 自动同步结果"
+            echo ""
+            if [ -s "$RUNNER_TEMP/skills-summary.md" ]; then cat "$RUNNER_TEMP/skills-summary.md"; fi
+            echo ""
+            if [ -s "$RUNNER_TEMP/sdk-summary.md" ]; then cat "$RUNNER_TEMP/sdk-summary.md"; fi
+            echo ""
+            echo "- 当前插件版本：\`${VERSION}\`"
+            echo "- 是否有文件差异：${HAS_DIFF}；目标版本 Release 缺失：${RELEASE_MISSING}"
+            echo "- 将触发发布 job：\`${HAS_CHANGES}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload verified patch bundle
+        if: ${{ steps.meta.outputs.has_changes == 'true' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sync-bundle
+          path: ${{ runner.temp }}/sync-bundle
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    name: Publish to main and GitHub Release (no upstream code execution)
+    needs: sync-and-test
+    if: ${{ needs.sync-and-test.outputs.has_changes == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout clean base commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.sync-and-test.outputs.base_sha }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22.19.0'
+
+      - name: Download verified patch bundle
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: sync-bundle
+          path: ${{ runner.temp }}/sync-bundle
+
+      - name: Apply patch, commit and push (non-force, resumable)
+        id: commit
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+
+          if [ -s "$RUNNER_TEMP/sync-bundle/sync.patch" ]; then
+            if git apply --check --index "$RUNNER_TEMP/sync-bundle/sync.patch" 2>/dev/null; then
+              git apply --index "$RUNNER_TEMP/sync-bundle/sync.patch"
+              node scripts/verify-patch.mjs
+              VERSION=$(node -p "require('./package.json').version")
+              git commit -m "chore(sync): follow upstream skills and plugin-kit (v${VERSION}) [skip ci]"
+              git push origin HEAD:main
+            else
+              echo "Patch does not apply cleanly — checking if origin/main already contains these changes."
+              git checkout --detach origin/main
+            fi
+          fi
+          git fetch origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "Local HEAD is not on origin/main; aborting without force push."
+            exit 1
+          fi
+          git checkout --detach origin/main
+          echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release (.tgz + SHA256SUMS)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_COMMIT: ${{ steps.commit.outputs.head_sha }}
+          SUMMARY_FILES: ${{ runner.temp }}/sync-bundle/skills-summary.md,${{ runner.temp }}/sync-bundle/sdk-summary.md
+        run: node scripts/publish-release.mjs
+
+  notify-failure:
+    name: Open tracking issue on sync failure
+    if: ${{ failure() && (needs.sync-and-test.result == 'failure' || needs.publish.result == 'failure') }}
+    needs: [sync-and-test, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Create or comment on failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="[sync-bot] 上游同步自动检查未通过"
+          BODY="自动同步或同步后测试检查失败，main 未被写入。\n\n运行记录：${RUN_URL}\n\n请查看 Actions 日志（若因上游协议主版本升级或校验规则变化导致，需人工审查后升级插件代码）。"
+          EXISTING=$(gh issue list --repo "${{ github.repository }}" --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "${{ github.repository }}" --body "$BODY"
+          else
+            gh issue create --repo "${{ github.repository }}" --title "$TITLE" --body "$BODY"
+          fi

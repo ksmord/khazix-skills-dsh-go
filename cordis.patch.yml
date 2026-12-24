@@ -1,0 +1,4 @@
+# Khazix Skills dsh-go native plugin bundle layer.
+- insert:
+    - id: dsh-khazix-skills
+      name: dsh-khazix-skills

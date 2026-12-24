@@ -1,0 +1,56 @@
+{
+  "repo": "KKKKhazix/khazix-skills",
+  "ref": "main",
+  "commit": "d7d6b2b20e6372e9be012d57897b7113d49b4f96",
+  "commitDate": "2026-12-09T21:51:59Z",
+  "commitTitle": "润色中英文首页文案并将维护说明移至页尾 (#93)",
+  "version": "1.4.3",
+  "releaseTag": "v1.4.3",
+  "releaseCommit": "e9a59f44cf255b2397392a37433be78f524171bd",
+  "skills": {
+    "agent-cast": {
+      "gitTreeSha": "193d2055a775bcc755da4597cf7198204da1106d",
+      "sha256": "95e2f23191631d9bed6a7f33fea0fb23d3adef5b389b97b8322dd23734d08ee7",
+      "fileCount": 10
+    },
+    "aihot": {
+      "gitTreeSha": "16276cc73c2faf4214c145e066d5b72c6d915920",
+      "sha256": "a70f22d30d047475366c0d36352a750660f89954d63e1c7492366fd4eff8e423",
+      "fileCount": 7
+    },
+    "hv-analysis": {
+      "gitTreeSha": "0b40a30e98ed5c97e19cde9949b3fb30f823323f",
+      "sha256": "6b1830c7072be405eae3745a68e1ad737ec985e90f823642d39924448fe32bb4",
+      "fileCount": 3
+    },
+    "khazix-writer": {
+      "gitTreeSha": "18ae45409a6afeb021c5e6d8f7adf852fdb70a50",
+      "sha256": "47971fd9bac6d6ccb83cd9aa5c35e0a3d1128af951f8bcabc6bd11ad14ae6b46",
+      "fileCount": 4
+    },
+    "leader": {
+      "gitTreeSha": "3e69e867ac769f3928252abcf1ecb1520ba369e0",
+      "sha256": "5cccf322b1faf5998cf7aeb08d24a201b345f093729ce9eeccb3979a11f2d3df",
+      "fileCount": 3
+    },
+    "neat-freak": {
+      "gitTreeSha": "2626b838ef0b59826b97bb6b906794deea5e5ef7",
+      "sha256": "fa87d9007ab76db534d4b15b651272bbce7ac9c4c7640a0ecddf9b09aa9b3ae1",
+      "fileCount": 6
+    },
+    "storage-analyzer": {
+      "gitTreeSha": "ace331edc0c7fb5c23dca07358a14cfc26f498ce",
+      "sha256": "7712ffc8a52f45d1aac965921142ae84c4ed12a7f502191f8b661d60821ec7fa",
+      "fileCount": 8
+    }
+  },
+  "skillNames": [
+    "agent-cast",
+    "aihot",
+    "hv-analysis",
+    "khazix-writer",
+    "leader",
+    "neat-freak",
+    "storage-analyzer"
+  ]
+}
