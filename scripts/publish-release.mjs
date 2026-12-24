@@ -55,7 +55,7 @@ export async function publishRelease({ repo = process.env.GITHUB_REPOSITORY || '
     `dsh plugin --profile web add https://github.com/${repo}/releases/download/${tag}/dsh-khazix-skills.tgz`,
     '```',
     '',
-    '或安装本地目录 / Git 仓库：`dsh plugin --profile web add github:' + repo.split('/')[1] + '`。装完即生效。',
+    '或直接从仓库源码安装：`dsh plugin --profile web add git+https://github.com/' + repo + '.git`（本地目录也可 `dsh plugin --profile web add <目录>`）。装完即生效。',
     '',
     '### 校验（SHA256SUMS）',
     '',
